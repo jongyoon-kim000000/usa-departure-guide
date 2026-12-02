@@ -1,0 +1,4 @@
+tests/
+HANDOFF.md
+node_modules/
+*.zip

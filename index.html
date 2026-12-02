@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152f50">
+  <meta name="description" content="미국 출국 준비를 한눈에. 준비물, 일정, 복용약, 연락처와 번역 앱 사용법을 내 휴대전화에 저장하세요.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta property="og:title" content="미국 출국 준비 가이드">
+  <meta property="og:description" content="대한민국 · 댈러스 · 휴스턴 | 준비물부터 입국심사, 번역 앱까지">
+  <title>미국 출국 준비 가이드</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/images.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <div class="app-shell">
+    <header class="topbar"><a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">✈</span> 함께 떠나는 미국</a><button class="icon-button" id="settings-toggle" aria-controls="settings" aria-expanded="false">화면 설정</button></header>
+    <section id="settings" class="settings" hidden aria-label="화면 설정">
+      <h2>편하게 보세요</h2>
+      <div class="actions"><button id="font-down" aria-label="글자 크기 축소">가 −</button><output id="font-level">기본 크기</output><button id="font-up" aria-label="글자 크기 확대">가 +</button></div>
+      <label class="check-row"><input type="checkbox" id="dark-mode">다크 모드</label>
+      <label class="check-row"><input type="checkbox" id="pin-important">중요사항 상단 고정</label>
+      <button id="install-button">홈 화면에 추가하는 방법</button>
+      <p id="offline-status" role="status">오프라인 저장 상태 확인 중</p>
+      <p>입력 정보는 이 기기·브라우저에만 저장됩니다. 카카오톡, Chrome, Safari는 저장 공간이 서로 다를 수 있습니다. 계속 사용할 브라우저 하나를 정해 주세요.</p>
+    </section>
+    <aside id="pinned" class="pinned" hidden><a href="#entry">중요 · 실제 방문 목적과 입국 자격 확인</a></aside>
+    <div id="storage-warning" class="notice danger" hidden role="alert"></div>
+    <main id="main" tabindex="-1">
+      <section class="page" id="home" aria-labelledby="home-title">
+        <div class="eyebrow">차근차근 준비하는 첫걸음</div>
+        <h1 id="home-title">🇺🇸 미국 출국<br>준비 가이드</h1>
+        <p class="intro">낯선 여행도, 하나씩 준비하면<br>안심하고 떠날 수 있어요.</p>
+        <div class="journey" aria-label="대한민국에서 미국 댈러스 공항을 거쳐 휴스턴으로 이동"><span>대한민국</span><span aria-hidden="true">✈</span><span>댈러스</span><span aria-hidden="true">···</span><strong>휴스턴</strong></div>
+        <a href="#schedule" class="date-strip"><span id="dday">출국일을 입력해 주세요</span><span>일정 관리 ＋</span></a>
+        <section class="progress-card" aria-label="준비물 진행률">
+          <div class="between"><h2>나의 출국 준비</h2><strong id="home-percent">0%</strong></div>
+          <progress id="home-progress" max="31" value="0" aria-label="출국 준비물 완료율"></progress>
+          <div class="between"><span id="home-count">0 / 31개 완료</span><a href="#checklist">준비물 확인</a></div>
+        </section>
+        <div class="notice important"><strong>안전화 · 작업도구는 회사에서!</strong><p>별도로 준비할 필요가 없다는 전달 사항입니다. 출국 전 지급 일정만 확인하세요.</p><a href="#company">회사 지원 물품 보기</a></div>
+        <h2 class="section-heading">무엇을 확인할까요?</h2>
+        <div class="menu-grid">
+          <a href="#checklist"><span aria-hidden="true">🧳</span><strong>출국 준비물</strong><small>빠짐없이 챙기기</small></a>
+          <a href="#company"><span aria-hidden="true">🏢</span><strong>회사 지원 물품</strong><small>지원 항목 확인</small></a>
+          <a href="#entry"><span aria-hidden="true">🛂</span><strong>입국심사 준비</strong><small>서류와 질문</small></a>
+          <a href="#places"><span aria-hidden="true">📍</span><strong>관광지 정보</strong><small>댈러스와 근교</small></a>
+          <a href="#stay"><span aria-hidden="true">🛏️</span><strong>숙소 정보</strong><small>실제 숙소 저장</small></a>
+          <a href="#medicine"><span aria-hidden="true">💊</span><strong>의약품 준비</strong><small>복용약 기록</small></a>
+          <a href="#baggage"><span aria-hidden="true">🛄</span><strong>수하물·세관</strong><small>반입 기준 확인</small></a>
+          <a href="#contacts"><span aria-hidden="true">📞</span><strong>비상 연락처</strong><small>필요할 때 바로</small></a>
+        </div>
+        <a class="translation-banner" href="#translate"><span aria-hidden="true">가 ↔ A</span><div><strong>영어가 어려워도 괜찮아요</strong><p>파파고 · 실시간 통역 사용법</p></div></a>
+        <section class="card"><h2>이번 이동 안내</h2><dl><dt>도착 공항</dt><dd>미국 텍사스주 댈러스<br>정확한 공항·터미널은 발권 후 확인</dd><dt>최종 목적지</dt><dd>텍사스주 휴스턴</dd><dt>항공권</dt><dd>발권 후 안내 예정</dd><dt>숙소</dt><dd>회사 별도 지정 · 아직 미확정</dd></dl><p>댈러스 → 휴스턴 이동편도 회사에 확인하세요.</p></section>
+      </section>
+      <section class="page" id="checklist" hidden aria-labelledby="checklist-title"><div class="eyebrow">출발 전 하나씩</div><h1 id="checklist-title">출국 준비물</h1><p>챙긴 물건을 누르면 자동 저장됩니다.</p><div class="progress-card"><div class="between"><strong id="list-count"></strong><strong id="list-percent"></strong></div><progress id="list-progress" max="31" value="0" aria-label="준비물 완료율"></progress></div><label class="check-row filter"><input type="checkbox" id="incomplete-only">미완료 항목만 보기</label><div id="checklist-groups"></div><p id="all-done" class="notice success" hidden>모두 준비했어요! 출국 전 실제 서류와 짐을 한 번 더 확인하세요.</p><button class="danger-button" id="reset-checklist">체크리스트 전체 초기화</button><p class="muted">초기화해도 일정·숙소·연락처·복용약은 유지됩니다. 영문 처방전은 서류와 의약품에서 각각 점검합니다.</p></section>
+      <section class="page" id="company" hidden aria-labelledby="company-title"><div class="eyebrow">회사 전달 사항</div><h1 id="company-title">회사 지원 물품</h1><p>요청에 기재된 지원 예정 항목입니다.</p><div class="notice important"><strong>안전화와 작업도구는<br>따로 준비하지 않으셔도 됩니다.</strong><p>지급 장소·시점은 담당자에게 확인하세요.</p></div><div class="card"><h2>🎫 항공권</h2><p>회사 지원 · 발권 후 항공편과 시간을 안내할 예정입니다.</p><a href="#schedule">발권 정보를 내 일정에 저장</a></div><div class="card"><h2>🛏️ 현지 숙소</h2><p>회사에서 별도로 지정합니다. 참고 호텔은 예약된 숙소가 아닙니다.</p><a href="#stay">확정된 숙소 입력</a></div><div class="card"><h2>🥾 안전화</h2><p>회사 지원 또는 현지 지급 예정</p></div><div class="card"><h2>🧰 작업도구</h2><p>회사 지원 또는 현지 지급 예정</p></div></section>
+      <section class="page" id="entry" hidden aria-labelledby="entry-title"><div class="eyebrow">사실대로, 천천히</div><h1 id="entry-title">입국심사 준비</h1><div class="notice danger"><strong>방문 목적과 입국 자격이 맞아야 합니다.</strong><p>ESTA·방문 비자로 모든 업무를 할 수 있는 것은 아닙니다. 현지 작업·근무가 포함되면 회사와 미국 공식 안내를 통해 해당 활동에 필요한 비자를 출국 전에 확인하세요. 관광이라고 바꾸어 답하지 마세요.</p><a href="https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html" target="_blank" rel="noopener noreferrer">미 국무부 방문 비자 안내</a></div><div class="card"><span class="tag">회사 전달 사항 · 미확정 포함</span><h2>이동 경로부터 확인</h2><p>대한민국 → 미국 댈러스 공항 → 휴스턴. 항공권과 실제 숙소는 회사 안내 대기 중입니다.</p><p>체류 기간, 귀국편, 미국 내 이동편, 현지 담당자, 방문 목적과 입국 자격은 출국 전 회사에 확인하세요.</p></div><div class="card"><span class="tag">공식 안내에 따른 준비</span><h2>한 폴더에 모아 두세요</h2><ul><li>유효한 여권과 해당 비자 또는 ESTA 승인 정보</li><li>항공권·귀국 일정·실제 체류 일정</li><li>방문 목적과 자격을 설명하는 실제 서류</li><li>확정된 숙소 이름·영문 주소</li><li>현지 담당자 이름·연락처</li><li>필요한 영문 처방전과 약 성분 정보</li></ul><p>ESTA 승인은 입국 보장이 아닙니다. 최종 입국 허가는 입국심사에서 결정됩니다.</p><a href="https://www.cbp.gov/travel/international-visitors/esta" target="_blank" rel="noopener noreferrer">CBP ESTA 공식 안내</a></div><h2>자주 듣는 질문</h2><p>아래는 질문의 뜻입니다. 답은 본인의 확정된 정보로 준비하세요.</p><div id="entry-questions"></div><div class="card"><h2>말이 잘 들리지 않을 때</h2><p lang="en">Could you speak slowly, please?</p><p>천천히 말씀해 주시겠어요?</p><button data-copy="Could you speak slowly, please?">영어 문장 복사</button><p lang="en">May I use a translation app?</p><p>번역 앱을 사용해도 될까요?</p><button data-copy="May I use a translation app?">영어 문장 복사</button><p>심사관에게 사용 가능 여부를 먼저 물으세요. 휴대전화·촬영 제한과 지시에 따르고, 어려우면 통역 도움을 요청하세요.</p><a href="#translate">번역 앱 사용법 보기</a></div><div class="notice important"><strong>가짜 예약·예시 주소는 사용하지 마세요.</strong><p>참고 호텔은 실제 숙소가 아닙니다. 아직 미정인 정보는 회사에 확인하세요. 음식·농산물 등 세관 질문에도 사실대로 신고하세요.</p><a href="#baggage">세관 신고 확인</a></div><p class="muted">공식 자료 확인: 2026.12.02 · 규정은 출발 전에 다시 확인하세요.</p></section>
+      <section class="page" id="places" hidden aria-labelledby="places-title"><div class="eyebrow">여유가 있을 때 둘러보기</div><h1 id="places-title">관광지 정보</h1><p>댈러스와 근교의 7곳을 모았습니다.</p><div class="notice important"><strong>확정된 관광 일정이 아닙니다.</strong><p>최종 목적지는 휴스턴입니다. 아래 장소는 휴스턴 시내 관광지가 아니며, 치카소는 오클라호마주에 있습니다. 이동 시간·영업·예약을 확인하세요.</p></div><div id="place-cards"></div></section>
+      <section class="page" id="stay" hidden aria-labelledby="stay-title"><div class="eyebrow">주소를 저장해 두세요</div><h1 id="stay-title">호텔 및 숙소</h1><div class="notice important"><strong>실제 숙소는 회사 별도 지정입니다.</strong><p>아래 참고 호텔 정보를 입국심사에 실제 예약처럼 사용하지 마세요.</p></div><section class="card"><span class="tag green">내가 입력하는 실제 숙소</span><h2>회사 지정 숙소</h2><p class="autosave">입력하면 자동 저장됩니다.</p><form id="stay-form" data-store="stay"></form><div id="stay-actions"></div></section><div id="hotel-card"></div></section>
+      <section class="page" id="medicine" hidden aria-labelledby="medicine-title"><div class="eyebrow">매일 드시는 약부터</div><h1 id="medicine-title">복용약 준비</h1><div class="card"><h2>출국 전 병원에서</h2><ol><li>기존에 다니던 병원에 방문합니다.</li><li>여권 또는 사본과 체류 일정을 준비합니다.</li><li>체류 기간에 필요한 약 처방과 영문 처방전 발급을 요청합니다.</li><li>약의 영문 성분명·복용법·시차에 따른 복용 시간을 의사나 약사에게 확인합니다.</li></ol></div><div class="notice important"><strong>약은 이름이 보이는 원래 포장에</strong><p>필수 복용약은 기내 휴대가 권장됩니다. 영문 처방전·의사 소견과 함께 챙기고, 약마다 반입 가능 여부를 확인하세요.</p></div><div class="card"><span class="tag">공식 규정 · 2026.12.02 확인</span><h2>90일분이 만능 허가는 아닙니다</h2><p>FDA는 외국인의 개인용 약에 대해 일반적으로 90일분 안내를 제공합니다. 모든 성분의 반입을 보장하는 것은 아니며, 규제약물에는 별도 DEA 규정이 적용될 수 있습니다. 장기 체류·추가 공급은 미리 확인하세요.</p><div class="source-links"><a href="https://www.fda.gov/industry/import-basics/personal-importation" target="_blank" rel="noopener noreferrer">FDA 개인 의약품 반입</a><a href="https://www.deadiversion.usdoj.gov/21cfr/cfr/1301/1301_26.html" target="_blank" rel="noopener noreferrer">DEA 규제약물 개인 반입 규정</a></div><p>의약품 반입 허용과 공항 보안검색은 별개입니다. 필요한 액상 약은 검색 전 직원에게 알리고 별도 검사를 받으세요.</p><a href="https://www.tsa.gov/travel/special-procedures" target="_blank" rel="noopener noreferrer">TSA 의약품·특별 절차</a></div><h2>내 복용약 목록</h2><p>약 이름과 복용 정보를 기록하세요. 이 페이지는 복용량을 결정하거나 처방하지 않습니다.</p><div id="medicine-list"></div><button class="primary wide" id="add-medicine">＋ 복용약 추가</button></section>
+      <section class="page" id="baggage" hidden aria-labelledby="baggage-title"><div class="eyebrow">출국 전 꼭 확인</div><h1 id="baggage-title">수하물 및 세관</h1><p>공식 자료 확인일: <strong>2026.12.02</strong><br>항공사와 출발 공항의 별도 제한도 확인하세요.</p><div class="notice danger"><strong>보조배터리는 위탁수하물 금지</strong><p>기내에 직접 가지고 타고 단자 합선을 막으세요. 탑승구에서 가방을 맡기게 되어도 보조배터리는 꺼내야 합니다. 용량·개수·기내 사용은 항공사 기준을 확인하세요.</p><a href="https://www.faa.gov/hazmat/packsafe/lithium-batteries" target="_blank" rel="noopener noreferrer">FAA 배터리 반입 규정</a></div><div class="card"><h2>어느 가방에 넣을까요?</h2><table><caption>기내 휴대 / 위탁수하물 구분</caption><thead><tr><th scope="col">물품</th><th scope="col">기내</th><th scope="col">위탁</th></tr></thead><tbody><tr><th scope="row">여권·서류·귀중품</th><td>직접 보관</td><td>권장 안 함</td></tr><tr><th scope="row">보조배터리</th><td>조건 확인</td><td>금지</td></tr><tr><th scope="row">일반 액체류</th><td>용기당 100mL 이하</td><td>위험물 제외·항공사 확인</td></tr><tr><th scope="row">필수 복용약</th><td>권장·예외 확인</td><td>반입·보관 조건 확인</td></tr><tr><th scope="row">의류·신발</th><td>가능</td><td>가능</td></tr></tbody></table></div><div class="card"><h2>액체류는 용기 크기로 확인</h2><p>미국 TSA 일반 기준은 용기당 100mL(3.4oz) 이하, 1쿼트 크기의 투명 지퍼백 1개입니다. 내용물이 조금이어도 큰 용기는 해당하지 않습니다. 의학적으로 필요한 액체는 별도 예외·검색 절차를 확인하세요.</p><a href="https://www.tsa.gov/travel/security-screening/liquids-rule" target="_blank" rel="noopener noreferrer">TSA 액체류 규정</a></div><div class="card"><h2>담배는 200개비(1보루) 기준</h2><p>개인용 담배 면세 수량은 일반적으로 200개비입니다. 연령·여행자 자격·입국 빈도에 따른 적용 조건이 있으며, 만 21세 미만은 반입하지 마세요. 초과 시 반드시 신고하고 CBP에 허용 여부를 확인하세요. 세금만 내면 무조건 반입되는 것은 아닙니다.</p><a href="https://www.help.cbp.gov/s/article/Article-1909?language=en_US" target="_blank" rel="noopener noreferrer">CBP 신고·면세 안내</a></div><div class="notice important"><strong>음식·농산물은 모두 신고하세요.</strong><p>육류, 과일, 채소, 씨앗 등은 제한될 수 있습니다. 신고와 반입 허용은 다릅니다. 면세 초과 물품도 신고하고, 모르겠으면 직원에게 물으세요.</p><a href="https://www.aphis.usda.gov/traveling-with-ag-products" target="_blank" rel="noopener noreferrer">USDA APHIS 식품·농산물 안내</a></div><div class="card"><h2>짐을 닫기 전 마지막 확인</h2><ul><li>여권과 중요 서류는 항상 직접 보관</li><li>귀중품과 꼭 필요한 약은 기내 휴대</li><li>휴스턴도 겨울에는 추울 수 있으니 외투 준비</li><li>변환 플러그는 전압을 바꾸지 않습니다. 기기에 100–240V 표시가 있는지 확인</li><li>위탁수하물 무게·개수는 발권 항공사에 확인</li></ul></div></section>
+      <section class="page" id="contacts" hidden aria-labelledby="contacts-title"><div class="eyebrow">필요한 순간, 바로 연락</div><h1 id="contacts-title">비상 연락처</h1><a class="emergency" href="tel:911"><span>미국 경찰 · 소방 · 응급차</span><strong>911</strong><span>눌러서 전화 걸기</span></a><p>미국 내 긴급상황에서 사용하세요. 현재 위치와 필요한 도움을 말하고, 한국어 통역이 필요하면 “Korean interpreter, please.”라고 요청하세요.</p><p class="autosave">입력하면 자동 저장됩니다. 한국 번호는 +82 형식으로 기록하세요(예: 010 → +82 10).</p><div id="contact-forms"></div></section>
+      <section class="page" id="schedule" hidden aria-labelledby="schedule-title"><div class="eyebrow">나의 이동 일정</div><h1 id="schedule-title">출국 일정 관리</h1><p>항공권에 적힌 내용을 확인해 입력하세요.</p><div class="notice important">출국 날짜·시간은 한국 시간, 도착 예정 시간은 미국 현지 시간으로 적으세요. D-Day는 한국 날짜 기준입니다.</div><section class="card"><form id="schedule-form" data-store="schedule"></form><p class="autosave">입력하면 자동 저장됩니다.</p></section><div id="schedule-summary" class="card"></div></section>
+      <section class="page" id="translate" hidden aria-labelledby="translate-title"><div class="eyebrow">말이 통하면 여행이 편해져요</div><h1 id="translate-title">번역 · 실시간 통역</h1><p>처음에는 파파고 한 가지부터 연습하세요. 구글 번역을 함께 설치해 두면 선택지가 생깁니다.</p><div class="notice important"><strong>번갈아 짧게 말하면 더 정확해요.</strong><p>대화 번역·실시간 통역은 사람 통역과 다릅니다. 약 이름, 용량, 날짜, 금액은 화면과 원문을 다시 확인하고, 심사·의료상 중요한 대화는 통역 도움을 요청하세요.</p></div><div id="translator-cards"></div><div class="card"><h2>출국 전 5분 연습</h2><ol><li>집의 Wi-Fi에서 앱을 설치합니다.</li><li>언어를 한국어 ↔ 영어로 선택합니다.</li><li>마이크·카메라 권한을 허용합니다.</li><li>“이 주소로 가 주세요”라고 말하고 영어 결과를 확인합니다.</li><li>가족과 영어·한국어를 번갈아 말해 봅니다.</li><li>언어팩을 내려받고 비행기 모드에서 실제로 되는지 시험합니다.</li></ol><p>실시간 대화와 사진 번역은 인터넷이 필요한 상황에 대비하세요. 로밍·eSIM과 충전기도 준비합니다.</p></div><div class="card"><h2>상황에 맞게 눌러 보세요</h2><dl><dt>상대방과 대화할 때</dt><dd>대화 또는 실시간 번역 → 한국어·영어 선택 → 한 사람씩 짧게 말하기</dd><dt>메뉴판·안내판을 볼 때</dt><dd>이미지·카메라 → 글자가 선명하게 나오도록 촬영 → 이름·숫자는 원문과 비교</dd><dt>인터넷이 안 될 때</dt><dd>내려받은 언어팩으로 지원 기능 사용. 안 되면 아래 저장된 영어 문장을 보여 주세요.</dd></dl></div><h2>급할 때 보여 주는 영어</h2><p>아래 문장과 뜻은 오프라인으로도 볼 수 있습니다.</p><div id="travel-phrases"></div><p class="muted">앱 안내 확인: 2026.12.02 · 메뉴와 지원 기능은 앱 버전·휴대전화·국가에 따라 달라질 수 있습니다. 이 웹페이지 자체가 실시간 통역을 제공하는 것은 아닙니다.</p></section>
+    </main>
+    <footer class="footer">안전한 출국을 응원합니다.<br>정보 확인 · 2026.12.02 <a href="#home">홈으로</a></footer>
+  </div>
+  <nav class="bottom-nav" aria-label="주요 메뉴"><a href="#home" data-nav="home"><span aria-hidden="true">🏠</span>홈</a><a href="#checklist" data-nav="checklist"><span aria-hidden="true">🧳</span>준비물</a><a href="#baggage" data-nav="baggage"><span aria-hidden="true">⚠️</span>유의사항</a><a href="#places" data-nav="places"><span aria-hidden="true">📍</span>장소</a><a href="#contacts" data-nav="contacts"><span aria-hidden="true">📞</span>연락처</a></nav>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="message-dialog"><h2 id="dialog-title"></h2><p id="dialog-text"></p><textarea id="manual-copy" readonly aria-label="직접 복사할 내용" hidden></textarea><div class="actions"><button id="dialog-confirm" class="danger-button" hidden>초기화</button><button id="dialog-close" class="primary">닫기</button></div></dialog>
+  <noscript><p class="notice danger">체크리스트와 저장 기능을 사용하려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
+</body>
+</html>
