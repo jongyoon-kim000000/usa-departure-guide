@@ -217,8 +217,21 @@
     await setupOffline();
   };
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&serviceRegistration)serviceRegistration.update().catch(()=>{});});
+  // 공지판: notices.json(앱 버전과 별개)을 열 때마다 받아 홈 맨 위 노란 상자로 보여 준다. 오프라인이면 마지막으로 받은 공지를 보여 준다.
+  const NOTICE_KEY='usa-departure-guide.notices.v1';
+  function showNotices(list){
+    const today=koreaDate();
+    const items=(Array.isArray(list)?list:[]).filter(n=>record(n)&&n.title&&typeof n.date==='string'&&n.date<=today&&(!n.until||today<=n.until)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+    $('#notices').innerHTML=items.map(n=>`<div class="notice important"><strong>${esc(n.title)}</strong>${n.body?`<p style="white-space:pre-wrap">${esc(n.body)}</p>`:''}<p class="muted">${esc(n.date)}</p></div>`).join('');
+  }
+  async function loadNotices(){
+    try{showNotices(JSON.parse(localStorage.getItem(NOTICE_KEY)));}catch{}
+    if(!navigator.onLine)return;
+    try{const res=await fetch('./notices.json',{cache:'no-store'});if(!res.ok)throw new Error('notices '+res.status);const list=await res.json();showNotices(list);try{localStorage.setItem(NOTICE_KEY,JSON.stringify(list));}catch{}}catch{}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadNotices();});
 
   window.addEventListener('offline',()=>toast('오프라인입니다. 저장된 기본 안내를 이용하세요.'));
   window.addEventListener('online',()=>toast('인터넷에 연결되었습니다.'));
-  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();
+  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();loadNotices();
 })();
