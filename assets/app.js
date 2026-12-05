@@ -4,7 +4,7 @@
   const $ = (selector) => document.querySelector(selector);
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const record = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  const fresh = () => ({checks:{},stay:{},schedule:{...GUIDE.ticketDefaults},contacts:{},medicines:[],notes:'',prefs:{font:18,dark:false,pin:false,incomplete:false}});
+  const fresh = () => ({checks:{},stay:{},schedule:{...GUIDE.ticketDefaults},contacts:{},itineraryEdits:{},medicines:[],notes:'',prefs:{font:18,dark:false,pin:false,incomplete:false}});
   let state = fresh(), storageOK = true, toastTimer, confirmAction = null;
   function storageWarning(message) { $('#storage-warning').textContent = message; $('#storage-warning').hidden = false; }
   try {
@@ -12,7 +12,7 @@
     if (raw) {
       const data = JSON.parse(raw);
       if (!record(data)) throw new Error('Invalid saved data');
-      for (const key of ['checks','stay','schedule','contacts','prefs']) if (record(data[key])) Object.assign(state[key],data[key]);
+      for (const key of ['checks','stay','schedule','contacts','itineraryEdits','prefs']) if (record(data[key])) Object.assign(state[key],data[key]);
       if (typeof data.notes === 'string') state.notes = data.notes;
       if (Array.isArray(data.medicines)) state.medicines = data.medicines.filter(record).map((m,i) => ({...m,id:String(m.id || `restored-${i}`)}));
     }
@@ -136,8 +136,35 @@
     if(focus){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
   }
   window.addEventListener('hashchange',()=>route(true));
+  function renderItinerary() {
+    $('#itinerary-cards').innerHTML=GUIDE.itinerary.map((day,i)=>{
+      const original={date:`2026-12-${String(i+8).padStart(2,'0')}`,title:day.title,details:day.stops.map(([ko,en])=>ko+(en?' ('+en+')':'')).join('\n'),stay:day.stay};
+      const edits=record(state.itineraryEdits[i])?state.itineraryEdits[i]:{};
+      const current={...original};
+      for(const key of Object.keys(original))if(typeof edits[key]==='string')current[key]=edits[key];
+      const changed=Object.keys(edits).length>0;
+      return `<article class="card" data-day="${i}"><span class="tag" data-day-date>${esc(current.date)}</span> <span class="tag green" data-day-status>${changed?'내가 수정한 일정':'받은 일정표'}</span><h2 data-day-title>${esc(current.title)}</h2><div data-day-details>${changed?`<p style="white-space:pre-wrap">${esc(current.details)}</p>`:`<ul>${day.stops.map(([ko,en,query])=>`<li><strong>${esc(ko)}</strong>${en?`<br><span lang="en">${esc(en)}</span>`:''}${query?`<div>${external(maps(query),'지도 열기')}</div>`:''}</li>`).join('')}</ul>`}</div><p class="muted" data-day-stay>${esc(current.stay)}</p><details><summary>이 일정 수정하기</summary><form data-day-form="${i}">${fields([['date','날짜 (미국 현지)','date'],['title','일정 제목','text']],current,'day-'+i)}<label class="field"><span>방문 장소 · 할 일</span><textarea name="details" rows="6" maxlength="4000">${esc(current.details)}</textarea></label><label class="field"><span>이동 · 숙소</span><textarea name="stay" rows="3" maxlength="1000">${esc(current.stay)}</textarea></label><p class="muted" data-day-saved role="status">입력하면 자동 저장됩니다. 항공편 일정은 별도 메뉴에서 수정하세요.</p><button type="button" data-day-done>수정 마치기</button> <button type="button" data-day-reset="${i}">이 날의 원래 일정 복원</button></form></details></article>`;
+    }).join('');
+  }
+  $('#itinerary-cards').addEventListener('submit',e=>e.preventDefault());
+  $('#itinerary-cards').addEventListener('input',e=>{
+    const form=e.target.closest('[data-day-form]');if(!form||!['date','title','details','stay'].includes(e.target.name))return;
+    const card=form.closest('[data-day]');
+    const edit=Object.fromEntries(new FormData(form));state.itineraryEdits[form.dataset.dayForm]=edit;save();
+    card.querySelector('[data-day-date]').textContent=edit.date;
+    card.querySelector('[data-day-title]').textContent=edit.title;
+    card.querySelector('[data-day-details]').textContent=edit.details;
+    card.querySelector('[data-day-details]').style.whiteSpace='pre-wrap';
+    card.querySelector('[data-day-stay]').textContent=edit.stay;
+    card.querySelector('[data-day-status]').textContent='내가 수정한 일정';
+    card.querySelector('[data-day-saved]').textContent=storageOK?'이 기기에 저장했습니다.':'저장 실패 · 화면을 닫기 전에 내용을 복사해 주세요.';
+  });
+  $('#itinerary-cards').addEventListener('click',e=>{
+    const done=e.target.closest('[data-day-done]');if(done){const detail=done.closest('details');detail.open=false;detail.querySelector('summary').focus();}
+    const reset=e.target.closest('[data-day-reset]');if(reset)dialog('이 날의 원래 일정으로 되돌릴까요?','이 날에 수정한 내용만 지웁니다. 다른 날짜와 메모는 그대로 남습니다.',()=>{delete state.itineraryEdits[reset.dataset.dayReset];save();renderItinerary();toast('이 날의 원래 일정을 복원했습니다.');});
+  });
   function renderTrip() {
-    $('#itinerary-cards').innerHTML=GUIDE.itinerary.map(day=>`<article class="card"><span class="tag">${esc(day.date)}</span><h2>${esc(day.title)}</h2><ul>${day.stops.map(([ko,en,query])=>`<li><strong>${esc(ko)}</strong>${en?`<br><span lang="en">${esc(en)}</span>`:''}${query?`<div>${external(maps(query),'지도 열기')}</div>`:''}</li>`).join('')}</ul><p class="muted">${esc(day.stay)}</p></article>`).join('');
+    renderItinerary();
     $('#flight-cards').innerHTML=`<section class="card"><span class="tag">가는 편 · 첨부 항공권 기준</span><h2>12월 8일(화) 18:50</h2><p>인천(ICN) <strong>제1터미널</strong> 출발<br>12월 8일 16:50 댈러스(DFW) 터미널 D 도착</p><p><strong>KE5031 · 실제 운항 아메리칸항공(AA)</strong><br>인천에서는 아메리칸항공 탑승수속 카운터를 이용하세요. 모바일·웹 체크인은 운항 항공사에서 진행합니다.</p></section><section class="card"><span class="tag">오는 편 · 첨부 항공권 기준</span><h2>12월 23일(수) 11:05</h2><p>댈러스(DFW) 터미널 D 출발<br><strong>12월 24일(목) 17:35</strong> 인천 제2터미널 도착</p><p>KE0032 · 대한항공 운항</p></section><div class="notice important">각 시간은 해당 공항의 현지 시간입니다. 시간·터미널·수하물 허용량은 변경될 수 있으니 항공사에서 최종 확인하세요. 오전 10시는 비행기 출발 시각이 아닌 준비 완료 시각입니다.</div>`;
     $('#notes-text').value=state.notes;
     $('#notes-status').textContent=storageOK?'입력하면 이 기기에 자동 저장됩니다.':'저장 공간을 사용할 수 없습니다. 메모 복사로 따로 보관하세요.';
