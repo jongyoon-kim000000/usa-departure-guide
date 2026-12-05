@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152f50"><title>출국 가이드 업데이트</title>
+<style>body{margin:0;background:#f2f5f9;color:#152f50;font:20px/1.7 -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;word-break:keep-all}main{box-sizing:border-box;max-width:520px;margin:30px auto;background:white;border-radius:20px;padding:28px;width:calc(100% - 32px)}h1{font-size:28px}a,button{display:block;box-sizing:border-box;min-height:54px;padding:12px 16px;margin:16px 0;border-radius:12px;border:1px solid #152f50;background:#152f50;color:white;font:inherit;text-align:center;text-decoration:none;width:100%}.note{background:#fff3cd;padding:16px;border-radius:12px}[hidden]{display:none}</style></head>
+<body><main><h1>미국 여행 가이드<br>업데이트 중</h1><p id="status" role="status">새 안내와 오프라인 파일을 저장하고 있습니다. 잠시 기다려 주세요.</p><p>준비물 체크 · 메모 · 복용약은 그대로 유지합니다.</p><p class="note">아버님이 설치할 때 사용한 브라우저에서 여세요. 카카오톡에서 열었다면 메뉴의 ‘다른 브라우저로 열기’를 이용하세요. 저장이 끝나면 설치된 앱을 다시 열어 주세요.</p><button id="retry" hidden>다시 시도</button><a href="./#home">가이드 바로 열기</a></main>
+<script>
+'use strict';
+const EXPECTED='2026.12.05';
+const status=document.querySelector('#status');
+function ask(worker,type){return new Promise((resolve,reject)=>{if(!worker)return reject(new Error('worker'));const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();reject(new Error('timeout'));},1500);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};worker.postMessage({type},[channel.port2]);});}
+async function update(){
+ document.querySelector('#retry').hidden=true;
+ if(!navigator.onLine){status.textContent='인터넷 연결 후 업데이트할 수 있습니다. 이미 저장한 가이드는 아래에서 열 수 있어요.';document.querySelector('#retry').hidden=false;return;}
+ try{
+  if(!('serviceWorker' in navigator)||!isSecureContext)throw new Error('unsupported');
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();
+  const deadline=Date.now()+30000;let verified=false;
+  while(Date.now()<deadline){try{const info=await ask(reg.active,'CHECK_CACHE');if(info.version===EXPECTED&&info.missing.length===0){verified=true;break;}}catch{}await new Promise(r=>setTimeout(r,400));}
+  if(!verified)throw new Error('not ready');
+  status.textContent='업데이트와 오프라인 저장이 완료됐습니다. 가이드를 엽니다.';
+  try{await ask(reg.active,'REFRESH_WINDOWS');}catch{}
+  location.replace('./?updated=20261205#home');
+ }catch{status.textContent='업데이트를 끝내지 못했습니다. 인터넷 연결을 확인하고 설치할 때 사용한 Chrome에서 다시 열어 주세요. 기존 저장 내용은 지우지 않았습니다.';document.querySelector('#retry').hidden=false;}
+}
+document.querySelector('#retry').onclick=update;update();
+</script></body></html>

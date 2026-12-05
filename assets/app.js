@@ -4,7 +4,7 @@
   const $ = (selector) => document.querySelector(selector);
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const record = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  const fresh = () => ({checks:{},stay:{},schedule:{},contacts:{},medicines:[],prefs:{font:18,dark:false,pin:false,incomplete:false}});
+  const fresh = () => ({checks:{},stay:{},schedule:{...GUIDE.ticketDefaults},contacts:{},medicines:[],notes:'',prefs:{font:18,dark:false,pin:false,incomplete:false}});
   let state = fresh(), storageOK = true, toastTimer, confirmAction = null;
   function storageWarning(message) { $('#storage-warning').textContent = message; $('#storage-warning').hidden = false; }
   try {
@@ -13,6 +13,7 @@
       const data = JSON.parse(raw);
       if (!record(data)) throw new Error('Invalid saved data');
       for (const key of ['checks','stay','schedule','contacts','prefs']) if (record(data[key])) Object.assign(state[key],data[key]);
+      if (typeof data.notes === 'string') state.notes = data.notes;
       if (Array.isArray(data.medicines)) state.medicines = data.medicines.filter(record).map((m,i) => ({...m,id:String(m.id || `restored-${i}`)}));
     }
     localStorage.setItem(KEY, JSON.stringify(state));
@@ -98,13 +99,12 @@
     $('#contact-forms').innerHTML=GUIDE.contacts.map(([id,title])=>{
       const c=record(state.contacts[id])?state.contacts[id]:{};
       return `<section class="card"><h2>${title}</h2><form data-contact="${id}">${fields([['name','이름 또는 기관명','text'],['phone','전화번호','tel']],c,'contact-'+id)}</form><div class="actions" id="call-${id}">${c.phone?phoneLink(c.phone):'<p class="muted">전화번호를 입력하면 전화 버튼이 나타납니다.</p>'}</div></section>`;
-    }).join('')+`<section class="card"><h2>실제 숙소 주소</h2><p>숙소 정보에서 입력한 주소를 함께 사용합니다.</p><div id="stay-contact-actions"></div><a href="#stay">숙소 주소 입력·수정</a></section><section class="card"><h2>실제 근무지 주소</h2><label class="field"><span>영문 근무지 주소</span><textarea id="work-address" maxlength="500">${esc(state.contacts.workAddress||'')}</textarea></label><div id="work-actions">${addressActions(state.contacts.workAddress)}</div></section>`;
+    }).join('')+`<section class="card"><h2>실제 숙소 주소</h2><p>숙소 정보에서 입력한 주소를 함께 사용합니다.</p><div id="stay-contact-actions"></div><a href="#stay">숙소 주소 입력·수정</a></section>`;
     document.querySelectorAll('form[data-contact]').forEach(form=>{form.onsubmit=e=>e.preventDefault();form.oninput=e=>{const id=form.dataset.contact;if(!record(state.contacts[id]))state.contacts[id]={};state.contacts[id][e.target.name]=e.target.value;save();$('#call-'+id).innerHTML=state.contacts[id].phone?phoneLink(state.contacts[id].phone):'<p class="muted">전화번호를 입력해 주세요.</p>';};});
-    $('#work-address').oninput=e=>{state.contacts.workAddress=e.target.value;save();$('#work-actions').innerHTML=addressActions(e.target.value);};
   }
-  $('#medicine .card').insertAdjacentHTML('beforebegin', `<section class="card"><span class="tag green">병원에 가기 전 준비</span><h2>평소 드시는 약부터 확인하세요</h2><p>약 이름을 모르셔도 괜찮습니다. 현재 복용 중인 <strong>약봉투·약통·기존 처방전</strong>을 모아 병원이나 조제한 약국에 보여 주세요. 알약의 색이나 모양만으로 이름을 정하지 마세요.</p><ol><li>평소 다니는 병원에 전화해 장기 출장용 처방과 영문 서류 발급에 필요한 준비물을 확인합니다.</li><li>신분증, 여권 또는 사본, 실제 출장 일정, 현재 복용약을 가져갑니다.</li><li>약 3개월 체류라면 필요한 처방 일수를 의사와 상의합니다. 3개월은 정확히 90일과 같지 않을 수 있으며, 실제 처방 가능 기간은 진료 후 결정됩니다.</li><li>영문 처방전 또는 영문 의사 소견서에 성분명·함량·복용법을 적어 달라고 요청하고, 진단명 등 필요한 항목도 의료진과 확인합니다.</li><li>약국에서 영문 성분명을 확인하고, 이름과 함량을 알 수 있는 원래 약통·상자·라벨을 보관합니다. 소분 포장만 받았다면 약사에게 식별 가능한 포장과 약품 정보를 요청하세요.</li></ol></section><section class="notice important"><h2>병원에 이렇게 말씀하세요</h2><p>“미국 장기 출장 예정입니다. 지금 먹는 약을 체류 기간에 맞춰 준비하려고 합니다. 약 3개월분 처방이 가능한지, 영문 처방전이나 의사 소견서를 받을 수 있는지 확인해 주세요. 약의 영문 성분명, 함량, 복용법도 부탁드립니다.”</p>${copyButton('미국 장기 출장 예정입니다. 지금 먹는 약을 체류 기간에 맞춰 준비하려고 합니다. 약 3개월분 처방이 가능한지, 영문 처방전이나 의사 소견서를 받을 수 있는지 확인해 주세요. 약의 영문 성분명, 함량, 복용법도 부탁드립니다.','병원 요청 문구 복사')}<p>실제 체류 기간에 맞춰 말씀하세요. 미국 반입 가능 여부는 약의 성분별로 별도 확인해야 합니다.</p></section>`);
+  $('#medicine .card').insertAdjacentHTML('beforebegin', `<section class="card"><span class="tag green">병원에 가기 전 준비</span><h2>평소 드시는 약부터 확인하세요</h2><p>약 이름을 모르셔도 괜찮습니다. 현재 복용 중인 <strong>약봉투·약통·기존 처방전</strong>을 모아 병원이나 조제한 약국에 보여 주세요. 알약의 색이나 모양만으로 이름을 정하지 마세요.</p><ol><li>평소 다니는 병원에 전화해 여행용 처방과 영문 서류 발급에 필요한 준비물을 확인합니다.</li><li>신분증, 여권 또는 사본, 실제 여행 일정, 현재 복용약을 가져갑니다.</li><li>출발일부터 한국에 돌아오는 날까지 필요한 약과 지연에 대비할 여유분을 의사와 상의합니다. 실제 처방 일수는 진료 후 결정됩니다.</li><li>영문 처방전 또는 영문 의사 소견서에 성분명·함량·복용법을 적어 달라고 요청하고, 진단명 등 필요한 항목도 의료진과 확인합니다.</li><li>약국에서 영문 성분명을 확인하고, 이름과 함량을 알 수 있는 원래 약통·상자·라벨을 보관합니다. 소분 포장만 받았다면 약사에게 식별 가능한 포장과 약품 정보를 요청하세요.</li></ol></section><section class="notice important"><h2>병원에 이렇게 말씀하세요</h2><p>“12월 8일부터 24일까지 미국 여행 예정입니다. 지금 먹는 약을 체류 기간에 맞춰 준비하려고 합니다. 여행 기간에 필요한 약 처방이 가능한지, 영문 처방전이나 의사 소견서를 받을 수 있는지 확인해 주세요. 약의 영문 성분명, 함량, 복용법도 부탁드립니다.”</p>${copyButton('12월 8일부터 24일까지 미국 여행 예정입니다. 지금 먹는 약을 체류 기간에 맞춰 준비하려고 합니다. 여행 기간에 필요한 약 처방이 가능한지, 영문 처방전이나 의사 소견서를 받을 수 있는지 확인해 주세요. 약의 영문 성분명, 함량, 복용법도 부탁드립니다.','병원 요청 문구 복사')}<p>실제 체류 기간에 맞춰 말씀하세요. 미국 반입 가능 여부는 약의 성분별로 별도 확인해야 합니다.</p></section>`);
   $('#medicine-list').insertAdjacentHTML('beforebegin','<p class="notice important">약봉투에 적힌 제품명과 함량부터 옮겨 적으세요. 모르는 항목은 병원·약국에 확인한 뒤 입력합니다. 이 목록은 영문 처방전을 대신하지 않으며, 입력 내용은 이 기기 브라우저에만 저장됩니다.</p>');
-  $('#medicine').insertAdjacentHTML('beforeend',`<section class="card" style="margin-top:24px"><h2>약과 서류는 기내 가방에</h2><p>분실에 대비해 필요한 복용약과 영문 서류를 기내에 휴대하세요. 냉장·액상·주사제 등은 약사와 항공사에 보관·검색 조건을 확인하세요.</p></section><section class="card"><h2>건강보험은 공단에 따로 확인</h2><p>해외 출국에 따른 급여정지와 보험료 면제·감면은 같은 의미가 아닙니다. 가입 형태, 체류 기간, 해외 업무 여부, 국내 피부양자 등에 따라 달라집니다. “출국하면 무조건 보험료 면제”로 생각하지 말고 회사 담당자와 국민건강보험공단에 적용 여부와 필요한 증빙을 확인하세요.</p>${external('https://www.nhis.or.kr/','국민건강보험공단 공식 홈페이지')}<p class="muted">2026.12.02 확인 · ${external('https://www.law.go.kr/lsInfoP.do?joNo=004100&lsId=002813','국민건강보험법 시행령')}</p></section>`);
+  $('#medicine').insertAdjacentHTML('beforeend',`<section class="card" style="margin-top:24px"><h2>약과 서류는 기내 가방에</h2><p>분실에 대비해 필요한 복용약과 영문 서류를 기내에 휴대하세요. 냉장·액상·주사제 등은 약사와 항공사에 보관·검색 조건을 확인하세요.</p></section><section class="card"><h2>건강보험은 공단에 따로 확인</h2><p>해외 출국에 따른 급여정지와 보험료 면제·감면은 같은 의미가 아닙니다. 가입 형태, 체류 기간, 국내 피부양자 등에 따라 달라집니다. “출국하면 무조건 보험료 면제”로 생각하지 말고 동행 담당자와 국민건강보험공단에 적용 여부와 필요한 증빙을 확인하세요.</p>${external('https://www.nhis.or.kr/','국민건강보험공단 공식 홈페이지')}<p class="muted">2026.12.02 확인 · ${external('https://www.law.go.kr/lsInfoP.do?joNo=004100&lsId=002813','국민건강보험법 시행령')}</p></section>`);
   function renderMedicines() {
     $('#medicine-list').innerHTML=state.medicines.length?state.medicines.map((m,i)=>`<section class="card" data-medicine="${esc(m.id)}"><h3>복용약 ${i+1}</h3>${fields([['name','약 제품명 · 약봉투에 적힌 이름','text'],['ingredient','영문 성분명 · 약사에게 확인','text'],['strength','1정·1개당 함량 (예: 5mg)','text'],['frequency','하루 복용 횟수','number'],['quantity','준비한 수량 (정·개)','number']],m,'med-'+m.id)}<label class="field"><span>복용 방법 · 수량 단위 · 주의사항</span><textarea name="instructions" maxlength="1000">${esc(m.instructions||'')}</textarea></label><label class="check-row"><input name="prescription" type="checkbox"${m.prescription===true?' checked':''}>영문 처방전 준비 완료</label><button class="danger-button" data-remove-med="${esc(m.id)}">이 복용약 삭제</button></section>`).join(''):'<div class="card"><p>아직 등록한 복용약이 없습니다.<br>약봉투·약통을 확인한 뒤 아래 버튼으로 추가하세요.</p></div>';
     $('#medicine-list').querySelectorAll('input[type=number]').forEach(el=>{el.min=0;el.max=99999;el.step=1;});
@@ -121,32 +121,77 @@
     return `<figure><img class="place-photo" src="assets/images/${esc(img.file)}" alt="${esc(alt)}" loading="lazy" width="800" height="500"><figcaption class="photo-credit">${esc(img.caption||'장소 참고 사진 · 첨부 이미지 아님')}<br>${external(img.page,img.author)} · ${img.licenseUrl?external(img.licenseUrl,img.license):esc(img.license)}<br>표시 크기 조정 · 카드에 맞게 일부 잘림</figcaption></figure>`;
   }
   function renderPlaces() {
-    $('#place-cards').innerHTML=GUIDE.places.map(p=>`<article class="card photo-card">${photo(p.id,p.ko)}<div class="content"><span class="tag">${esc(p.location)}</span><h2>${p.ko}</h2><p class="english" lang="en">${p.en}</p><p class="pronunciation">읽기: ${p.pron}</p><p>${p.desc}</p><p class="address"${p.address?' lang="en"':''}>${esc(p.address||p.addressNote)}</p><div class="actions">${copyButton(p.en,'영어 이름 복사')}${external(maps(p.address?p.en+' '+p.address:p.en+' Fannin County Texas'),'구글 지도 열기','button')}</div><p class="muted">2026.12.02 확인 · ${external(p.url,'공식 방문 안내')}</p></div></article>`).join('');
+    $('#place-cards').innerHTML=GUIDE.places.map(p=>`<article class="card photo-card">${photo(p.id,p.ko)}<div class="content"><span class="tag">${esc(p.location)}</span><h2>${p.ko}</h2><p class="english" lang="en">${esc(p.en)}</p><p class="pronunciation">읽기: ${esc(p.pron)}</p><p>${esc(p.desc)}</p><p class="address"${p.address?' lang="en"':''}>${esc(p.address||p.addressNote)}</p><div class="actions">${copyButton(p.en,'영어 이름 복사')}${p.needsConfirmation?'<span>지도는 위치 확인 후 이용하세요.</span>':external(maps(p.address?p.en+' '+p.address:p.mapQuery||p.en),'구글 지도 열기','button')}</div><p class="muted">${p.url?'2026.12.02 확인 · '+external(p.url,'공식 방문 안내'):'2026.12.05 받은 일정표 기준'}${p.id==='sixth'?' · 일정표 외 참고 장소':''}</p></div></article>`).join('');
     const h=GUIDE.hotel;
-    $('#hotel-card').innerHTML=`<article class="card photo-card">${photo('hotel',h.ko+'가 입주한 건물')}<div class="content"><span class="tag yellow">참고 호텔 · 예약 확인 아님</span><h2>${h.ko}</h2><p class="english" lang="en">${h.en}</p><p class="address" lang="en">${h.address}</p><p>전화 ${h.phone}</p><div class="actions">${copyButton(h.en,'호텔명 복사')}${copyButton(h.address,'주소 복사')}${phoneLink(h.phone)}${external(maps(h.en+' '+h.address),'구글 지도 열기','button')}</div><p class="muted">2026.12.02 확인 · ${external(h.url,'Hilton 공식 호텔 정보')}</p></div></article>`;
+    $('#hotel-card').innerHTML=`<article class="card photo-card">${photo('hotel',h.ko+'가 입주한 건물')}<div class="content"><span class="tag yellow">일정표에 안내된 호텔 · 현금 결제 예정</span><h2>${h.ko}</h2><p class="english" lang="en">${h.en}</p><p class="address" lang="en">${h.address}</p><p>전화 ${h.phone}</p><div class="actions">${copyButton(h.en,'호텔명 복사')}${copyButton(h.address,'주소 복사')}${phoneLink(h.phone)}${external(maps(h.en+' '+h.address),'구글 지도 열기','button')}</div><p class="muted">2026.12.02 확인 · ${external(h.url,'Hilton 공식 호텔 정보')}</p></div></article>`;
   }
-  $('#entry-questions').innerHTML=GUIDE.questions.map(([en,ko,hint])=>`<article class="card"><p class="phrase-en" lang="en">${en}</p><h2>${ko}</h2><p>${hint}</p>${copyButton(en,'영어 질문 복사')}</article>`).join('');
-  $('#travel-phrases').innerHTML=GUIDE.phrases.map(([en,ko])=>`<article class="card"><p class="phrase-en" lang="en">${en}</p><p>${ko}</p>${copyButton(en,'영어 문장 복사')}</article>`).join('');
   $('#translator-cards').innerHTML=GUIDE.translators.map(t=>`<article class="card"><span class="tag green">${t.badge}</span><h2>${t.title}</h2><p><strong>${t.subtitle}</strong></p><p>${t.intro}</p><div class="actions">${external(t.android,'갤럭시·안드로이드 설치','button primary')}${external(t.ios,'아이폰 설치','button')}</div><div class="source-links">${external(t.web,'설치 없이 웹 번역 열기')}</div><h3>이 순서대로 해 보세요</h3><ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="notice important"><strong>인터넷이 없을 때</strong><p>${t.offline}</p></div><div class="source-links">${external(t.help,'공식 오프라인 사용 안내')}${external(t.voice,'공식 음성·대화 사용 안내')}</div></article>`).join('');
   function route(focus=false) {
     const pages=[...document.querySelectorAll('.page')];let id=location.hash.slice(1)||'home';
     if(!pages.some(p=>p.id===id))id='home';
     pages.forEach(p=>p.hidden=p.id!==id);
-    const nav={company:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage',stay:'places'}[id]||id;
+    const nav={itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage',stay:'places'}[id]||id;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     document.title=$('#'+id+' h1').textContent.replace(/\s+/g,' ')+' | 출국 가이드';
     if(focus){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
   }
   window.addEventListener('hashchange',()=>route(true));
+  function renderTrip() {
+    $('#itinerary-cards').innerHTML=GUIDE.itinerary.map(day=>`<article class="card"><span class="tag">${esc(day.date)}</span><h2>${esc(day.title)}</h2><ul>${day.stops.map(([ko,en,query])=>`<li><strong>${esc(ko)}</strong>${en?`<br><span lang="en">${esc(en)}</span>`:''}${query?`<div>${external(maps(query),'지도 열기')}</div>`:''}</li>`).join('')}</ul><p class="muted">${esc(day.stay)}</p></article>`).join('');
+    $('#flight-cards').innerHTML=`<section class="card"><span class="tag">가는 편 · 첨부 항공권 기준</span><h2>12월 8일(화) 18:50</h2><p>인천(ICN) <strong>제1터미널</strong> 출발<br>12월 8일 16:50 댈러스(DFW) 터미널 D 도착</p><p><strong>KE5031 · 실제 운항 아메리칸항공(AA)</strong><br>인천에서는 아메리칸항공 탑승수속 카운터를 이용하세요. 모바일·웹 체크인은 운항 항공사에서 진행합니다.</p></section><section class="card"><span class="tag">오는 편 · 첨부 항공권 기준</span><h2>12월 23일(수) 11:05</h2><p>댈러스(DFW) 터미널 D 출발<br><strong>12월 24일(목) 17:35</strong> 인천 제2터미널 도착</p><p>KE0032 · 대한항공 운항</p></section><div class="notice important">각 시간은 해당 공항의 현지 시간입니다. 시간·터미널·수하물 허용량은 변경될 수 있으니 항공사에서 최종 확인하세요. 오전 10시는 비행기 출발 시각이 아닌 준비 완료 시각입니다.</div>`;
+    $('#notes-text').value=state.notes;
+    $('#notes-status').textContent=storageOK?'입력하면 이 기기에 자동 저장됩니다.':'저장 공간을 사용할 수 없습니다. 메모 복사로 따로 보관하세요.';
+    const cal=new URL('https://calendar.google.com/calendar/render');
+    cal.search=new URLSearchParams({action:'TEMPLATE',text:'미국 출국 준비 완료',dates:'20261208T010000Z/20261208T011500Z',ctz:'Asia/Seoul',details:'12월 8일(화) 오전 10시까지 여권·복용약·휴대전화·짐 준비 완료. 오후 6시 50분 인천 제1터미널 출발, KE5031(아메리칸항공 운항). 알림을 30분 전과 일정 시작 시간으로 설정해 주세요.'});
+    $('#google-calendar').href=cal.href;
+  }
+  $('#notes-text').addEventListener('input',e=>{state.notes=e.target.value;save();$('#notes-status').textContent=storageOK?'저장되었습니다. 인터넷이 없어도 볼 수 있어요.':'저장 실패 · 메모를 복사해 따로 보관하세요.';});
+  $('#copy-notes').onclick=()=>state.notes?copy(state.notes):toast('아직 적은 메모가 없습니다.');
+  $('#clear-notes').onclick=()=>dialog('메모를 모두 지울까요?','준비물·일정·복용약은 그대로 남습니다.',()=>{state.notes='';save();$('#notes-text').value='';$('#notes-status').textContent=storageOK?'메모를 지웠습니다.':'이 화면의 메모만 지웠습니다. 저장 공간 확인이 필요합니다.';});
+  $('#use-ticket').onclick=()=>dialog('항공권 일정으로 입력할까요?','현재 입력한 항공편·출국일·귀국일을 첨부 항공권 일정으로 바꿉니다. 다른 기록은 유지합니다.',()=>{Object.assign(state.schedule,GUIDE.ticketDefaults);save();$('#schedule-form').innerHTML=fields(GUIDE.scheduleFields,state.schedule,'schedule');updateSchedule();toast('항공권 일정으로 입력했습니다.');});
+
   let installPrompt;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install-button').textContent='홈 화면에 앱 추가';});
   $('#install-button').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;return;}dialog('홈 화면에 추가','카카오톡에서 열었다면 메뉴에서 기본 브라우저로 여세요. 아이폰 Safari: 공유 → 홈 화면에 추가. Android Chrome: 메뉴 → 홈 화면에 추가 또는 앱 설치. HTTPS 배포 주소에서 이용할 수 있습니다. 같은 브라우저에서 온라인으로 한 번 열고 오프라인 준비 완료 표시를 확인하세요.');};
-  async function setupOffline() {
-    if(!('serviceWorker' in navigator)||!['https:','http:'].includes(location.protocol)){$('#offline-status').textContent='파일 실행: 기본 안내·입력 기능을 사용할 수 있습니다. 홈 화면 추가와 오프라인 재방문은 HTTPS 배포 후 지원됩니다.';return;}
-    try{await navigator.serviceWorker.register('./sw.js');let timer;try{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Offline setup timeout')),20000);})]);}finally{clearTimeout(timer);}$('#offline-status').textContent='오프라인 준비 완료 · 지도·설치 링크·실시간 번역에는 인터넷이 필요합니다.';}
-    catch{$('#offline-status').textContent='오프라인 저장 실패 · 인터넷 연결 상태에서 다시 열어 주세요.';}
+  let serviceRegistration, updatePending=false, refreshing=false;
+  function workerRequest(worker,type) {
+    return new Promise((resolve,reject)=>{if(!worker)return reject(new Error('No active worker'));const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();reject(new Error('Worker timeout'));},10000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};worker.postMessage({type},[channel.port2]);});
   }
+  function cacheStatus(message) {$('#offline-status').textContent=message;$('#home-offline').textContent=message;}
+  async function checkOfflineFiles() {
+    const info=await workerRequest(serviceRegistration.active,'CHECK_CACHE');
+    if(info.missing?.length)throw new Error('Missing cache files');
+    cacheStatus('오프라인 준비 완료 · 일정·사진·메모를 인터넷 없이 볼 수 있어요.');
+    $('#cache-detail').textContent=`필수 파일 ${info.count}개 저장 확인 · 버전 ${info.version}. 지도·번역 앱·외부 링크는 인터넷이 필요합니다.`;
+  }
+  function reloadForUpdate() {
+    if(refreshing)return;
+    if(document.activeElement?.matches('input,textarea,select')||!storageOK){updatePending=true;toast('새 버전이 준비됐습니다. 입력을 마친 뒤 업데이트를 눌러 주세요.');return;}
+    refreshing=true;location.reload();
+  }
+  if('serviceWorker' in navigator){
+    const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)reloadForUpdate();});
+    navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='REFRESH_GUIDE')reloadForUpdate();});
+  }
+  async function setupOffline() {
+    if(!('serviceWorker' in navigator)||!['https:','http:'].includes(location.protocol)){cacheStatus('파일 실행 모드 · 설치 앱의 오프라인 저장은 배포 주소에서 지원합니다.');return;}
+    cacheStatus('오프라인 저장 확인 중…');
+    try{
+      serviceRegistration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+      let timer;try{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Cache setup timeout')),25000);})]);}finally{clearTimeout(timer);}
+      await checkOfflineFiles();
+      if(navigator.onLine)serviceRegistration.update().catch(()=>{});
+    }catch{cacheStatus('오프라인 저장 미완료 · 인터넷에 연결하고 다시 확인을 눌러 주세요.');}
+  }
+  $('#offline-retry').onclick=async()=>{
+    if(updatePending){refreshing=true;location.reload();return;}
+    if(navigator.storage?.persist){try{await navigator.storage.persist();}catch{}}
+    await setupOffline();
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&serviceRegistration)serviceRegistration.update().catch(()=>{});});
+
   window.addEventListener('offline',()=>toast('오프라인입니다. 저장된 기본 안내를 이용하세요.'));
   window.addEventListener('online',()=>toast('인터넷에 연결되었습니다.'));
-  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();route();setupOffline();
+  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();
 })();
