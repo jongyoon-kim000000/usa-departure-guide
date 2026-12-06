@@ -109,6 +109,11 @@
     $('#medicine-list').innerHTML=state.medicines.length?state.medicines.map((m,i)=>`<section class="card" data-medicine="${esc(m.id)}"><h3>복용약 ${i+1}</h3>${fields([['name','약 제품명 · 약봉투에 적힌 이름','text'],['ingredient','영문 성분명 · 약사에게 확인','text'],['strength','1정·1개당 함량 (예: 5mg)','text'],['frequency','하루 복용 횟수','number'],['quantity','준비한 수량 (정·개)','number']],m,'med-'+m.id)}<label class="field"><span>복용 방법 · 수량 단위 · 주의사항</span><textarea name="instructions" maxlength="1000">${esc(m.instructions||'')}</textarea></label><label class="check-row"><input name="prescription" type="checkbox"${m.prescription===true?' checked':''}>영문 처방전 준비 완료</label><button class="danger-button" data-remove-med="${esc(m.id)}">이 복용약 삭제</button></section>`).join(''):'<div class="card"><p>아직 등록한 복용약이 없습니다.<br>약봉투·약통을 확인한 뒤 아래 버튼으로 추가하세요.</p></div>';
     $('#medicine-list').querySelectorAll('input[type=number]').forEach(el=>{el.min=0;el.max=99999;el.step=1;});
   }
+  // 공항 직원에게 보여 줄 약 목록(영문 라벨). 사용자가 '복용약 준비'에 적은 값만 쓰고 지어내지 않는다.
+  function renderAirportMeds() {
+    const meds=state.medicines.filter(m=>m.name||m.ingredient);
+    $('#airport-med-list').innerHTML=meds.length?`<ul>${meds.map(m=>`<li><strong>${esc(m.name||m.ingredient)}</strong>${m.name&&m.ingredient?` · ${esc(m.ingredient)}`:''}${m.strength?` · ${esc(m.strength)}`:''}${m.frequency?` · ${esc(m.frequency)}x per day`:''}${m.quantity?` · qty ${esc(m.quantity)}`:''}</li>`).join('')}</ul>`:'<p lang="ko">아직 입력한 약이 없어요. <a href="#medicine">복용약 준비</a>에서 약 이름부터 적어 두세요.</p>';
+  }
   $('#medicine-list').oninput=e=>{const card=e.target.closest('[data-medicine]');if(!card||!e.target.name)return;const med=state.medicines.find(m=>m.id===card.dataset.medicine);if(!med)return;if(e.target.type==='number'&&!e.target.validity.valid){e.target.setCustomValidity('0 이상의 정수를 입력해 주세요.');e.target.reportValidity();e.target.setCustomValidity('');return;}med[e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();};
   $('#add-medicine').onclick=()=>{const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);state.medicines.push({id,name:'',frequency:'',quantity:'',instructions:'',prescription:false});save();renderMedicines();$(`[data-medicine="${id}"] input`).focus();};
   document.addEventListener('click',e=>{
@@ -130,7 +135,8 @@
     const pages=[...document.querySelectorAll('.page')];let id=location.hash.slice(1)||'home';
     if(!pages.some(p=>p.id===id))id='home';
     pages.forEach(p=>p.hidden=p.id!==id);
-    const nav={itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage',stay:'places'}[id]||id;
+    if(id==='airport-meds')renderAirportMeds();
+    const nav={itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage','airport-meds':'baggage',stay:'places'}[id]||id;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     document.title=$('#'+id+' h1').textContent.replace(/\s+/g,' ')+' | 출국 가이드';
     if(focus){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
@@ -219,10 +225,21 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&serviceRegistration)serviceRegistration.update().catch(()=>{});});
   // 공지판: notices.json(앱 버전과 별개)을 열 때마다 받아 홈 맨 위 노란 상자로 보여 준다. 오프라인이면 마지막으로 받은 공지를 보여 준다.
   const NOTICE_KEY='usa-departure-guide.notices.v1';
+  // tip:true 항목은 날짜 없이 여러 개를 두고, 앱을 열 때마다 하나만 무작위로(직전에 본 것은 피해서) 보여 준다.
+  const TIP_KEY='usa-departure-guide.lasttip.v1';let tipPick=null;
+  const noticeLink=n=>record(n.link)&&n.link.text&&/^#[\w-]+$/.test(String(n.link.href))?`<a class="button" href="${esc(n.link.href)}">${esc(n.link.text)}</a>`:'';
   function showNotices(list){
-    const today=koreaDate();
-    const items=(Array.isArray(list)?list:[]).filter(n=>record(n)&&n.title&&typeof n.date==='string'&&n.date<=today&&(!n.until||today<=n.until)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
-    $('#notices').innerHTML=items.map(n=>`<div class="notice important"><strong>${esc(n.title)}</strong>${n.body?`<p style="white-space:pre-wrap">${esc(n.body)}</p>`:''}<p class="muted">${esc(n.date)}</p></div>`).join('');
+    const today=koreaDate(),all=(Array.isArray(list)?list:[]).filter(n=>record(n)&&n.title&&(n.tip||typeof n.date==='string')&&(!n.date||n.date<=today)&&(!n.until||today<=n.until));
+    const items=all.filter(n=>!n.tip).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3),tips=all.filter(n=>n.tip);
+    if(tips.length){
+      if(!tips.some(t=>t.title===tipPick)){
+        let last='';try{last=localStorage.getItem(TIP_KEY)||'';}catch{}
+        const pool=tips.length>1?tips.filter(t=>t.title!==last):tips;tipPick=pool[Math.floor(Math.random()*pool.length)].title;
+        try{localStorage.setItem(TIP_KEY,tipPick);}catch{}
+      }
+      items.push(tips.find(t=>t.title===tipPick));
+    }
+    $('#notices').innerHTML=items.map(n=>`<div class="notice important">${n.tip?'<span class="tag">오늘의 준비 팁</span> ':''}<strong>${esc(n.title)}</strong>${n.body?`<p style="white-space:pre-wrap">${esc(n.body)}</p>`:''}${noticeLink(n)}${n.tip?'':`<p class="muted">${esc(n.date)}</p>`}</div>`).join('');
   }
   async function loadNotices(){
     try{showNotices(JSON.parse(localStorage.getItem(NOTICE_KEY)));}catch{}

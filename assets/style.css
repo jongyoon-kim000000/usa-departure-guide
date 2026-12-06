@@ -8,3 +8,5 @@ body{word-break:keep-all}
 body.large .actions{flex-direction:column;align-items:stretch}
 body.large .actions>*{flex-basis:auto}
 .progress-card h2{font-size:1.34rem}
+
+.show-officer{background:var(--paper);border:3px solid var(--navy)}.show-officer p{font-size:1.4rem;line-height:1.55;margin:.5em 0}.show-officer h2{margin-top:.8em}#airport-meds li{margin:.4em 0}
