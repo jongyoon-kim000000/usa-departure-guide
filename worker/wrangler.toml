@@ -1,0 +1,16 @@
+name = "usa-guide-push"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "68515960473845129fd43e564aec87dd"
+
+[vars]
+ORIGIN = "https://jongyoon-kim000000.github.io"
+NOTICES_URL = "https://jongyoon-kim000000.github.io/usa-departure-guide/notices.json"
+VAPID_SUBJECT = "https://jongyoon-kim000000.github.io/usa-departure-guide/"
+VAPID_PUBLIC = "BE7cGtQHGJ4mnDtSpLSuvCoCd0nOVtGHC6ysJNciaazRqA4Bq48y6aMZrZPCBe-mqjN_33EFGfPoYP7-BpbCT0w"

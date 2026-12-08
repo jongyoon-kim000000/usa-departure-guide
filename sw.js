@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='2026.12.06.2';
+const VERSION='2026.12.08.1';
 const PREFIX='usa-guide:'+self.registration.scope+':';
-const CACHE=PREFIX+'v9';
+const CACHE=PREFIX+'v10';
 const FILES=['./','./index.html','./update.html','./manifest.json','./assets/style.css','./assets/data.js','./assets/trip.js','./assets/images.js','./assets/app.js','./assets/ready-reminder.ics','./assets/icons/icon.svg','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./assets/icons/icon-maskable-512.png','./assets/images/dma.jpg','./assets/images/aquarium.jpg','./assets/images/sixth.jpg','./assets/images/cedar.jpg','./assets/images/caddo.jpg','./assets/images/chickasaw.jpg','./assets/images/hotel.jpg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -27,6 +27,24 @@ self.addEventListener('message',event=>event.waitUntil((async()=>{
     event.ports[0]?.postMessage({refreshed:true});
   }
 })()));
+// 푸시: 서버는 내용 없는 신호만 보낸다. 받으면 notices.json을 읽어 오늘 보이는 가장 최근 공지를 알림으로 띄운다(worker/src/index.js와 같은 기준).
+self.addEventListener('push',event=>event.waitUntil((async()=>{
+  let title='새 소식이 있어요',body='앱을 열어 확인해 주세요.',tag='guide';
+  try{
+    const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+    const list=await (await fetch(new URL('./notices.json',self.registration.scope),{cache:'no-store'})).json();
+    const n=list.filter(n=>n&&n.title&&!n.tip&&n.push!==false&&typeof n.date==='string'&&n.date<=today&&(!n.until||today<=n.until)).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if(n){title=n.title;body=n.body||body;tag=n.date+'|'+n.title;}
+  }catch{}
+  await self.registration.showNotification(title,{body,tag,renotify:true,icon:'./assets/icons/icon-192.png'});
+})()));
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const open=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>c.url.startsWith(self.registration.scope));
+    if(open)await open.focus();else await self.clients.openWindow(self.registration.scope+'#home');
+  })());
+});
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return;

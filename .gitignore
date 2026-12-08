@@ -2,3 +2,7 @@ tests/
 HANDOFF.md
 node_modules/
 *.zip
+worker/.vapid.json
+worker/.dev.vars
+worker/.wrangler/
+worker/node_modules/

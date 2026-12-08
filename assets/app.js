@@ -247,8 +247,28 @@
     try{const res=await fetch('./notices.json',{cache:'no-store'});if(!res.ok)throw new Error('notices '+res.status);const list=await res.json();showNotices(list);try{localStorage.setItem(NOTICE_KEY,JSON.stringify(list));}catch{}}catch{}
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadNotices();});
+  // 알림 켜기: 버튼을 한 번 누르고 "허용"하면, 새 공지가 올라올 때 폰 알림이 온다(worker/ 참고). PUSH_URL이 비어 있으면 카드는 숨겨 둔다.
+  const PUSH_URL='https://usa-guide-push.usa-guide-push.workers.dev';const PUSH_KEY='BE7cGtQHGJ4mnDtSpLSuvCoCd0nOVtGHC6ysJNciaazRqA4Bq48y6aMZrZPCBe-mqjN_33EFGfPoYP7-BpbCT0w';
+  const pushCard=$('#push-card'),pushText=$('#push-text'),pushBtn=$('#push-on');
+  const pushPost=(path,sub)=>fetch(PUSH_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});
+  const keyBytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  async function setupPush(){
+    if(!PUSH_URL||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+    const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if(sub&&Notification.permission==='granted'){if(navigator.onLine)pushPost('/subscribe',sub).catch(()=>{});return;} // 이미 켜짐: 서버 목록만 새로 고침
+    pushCard.hidden=false;
+    if(Notification.permission==='denied'){pushText.textContent='알림이 막혀 있어요. 폰 설정 > 앱 > 이 앱 > 알림에서 켜 주세요.';pushBtn.hidden=true;}
+  }
+  pushBtn.onclick=async()=>{
+    try{
+      if(await Notification.requestPermission()!=='granted')throw new Error('permission');
+      const sub=await (await navigator.serviceWorker.ready).pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(PUSH_KEY)});
+      const res=await pushPost('/subscribe',sub);if(!res.ok)throw new Error('server '+res.status);
+      pushCard.hidden=true;toast('알림이 켜졌어요. 새 소식이 있으면 폰에 알림이 와요.');
+    }catch{pushText.textContent=Notification.permission==='denied'?'알림이 막혀 있어요. 폰 설정 > 앱 > 이 앱 > 알림에서 켜 주세요.':'알림을 켜지 못했어요. 인터넷에 연결하고 다시 눌러 주세요.';}
+  };
 
   window.addEventListener('offline',()=>toast('오프라인입니다. 저장된 기본 안내를 이용하세요.'));
   window.addEventListener('online',()=>toast('인터넷에 연결되었습니다.'));
-  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();loadNotices();
+  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();loadNotices();setupPush().catch(()=>{});
 })();
