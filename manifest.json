@@ -2,7 +2,7 @@
   "id": "./",
   "name": "미국 출국 준비 가이드",
   "short_name": "미국 출국",
-  "description": "준비물, 일정, 복용약과 연락처를 내 기기에 저장하는 미국 출국 가이드",
+  "description": "준비물, 일정과 연락처를 내 기기에 저장하는 미국 출국 가이드",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",

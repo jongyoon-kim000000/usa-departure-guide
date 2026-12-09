@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#152f50">
-  <meta name="description" content="미국 출국 준비를 한눈에. 준비물, 일정, 복용약, 연락처와 번역 앱 사용법을 내 휴대전화에 저장하세요.">
+  <meta name="description" content="미국 출국 준비를 한눈에. 준비물, 일정, 연락처와 번역 앱 사용법을 내 휴대전화에 저장하세요.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta property="og:title" content="미국 출국 준비 가이드">
-  <meta property="og:description" content="인천 · 댈러스 · 오클라호마 | 준비물부터 입국심사, 번역 앱까지">
+  <meta property="og:description" content="인천 · 댈러스 · 오클라호마 | 준비물부터 일정, 번역 앱까지">
   <title>미국 출국 준비 가이드</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
@@ -57,10 +57,8 @@
         <div class="menu-grid">
           <a href="#checklist"><span aria-hidden="true">🧳</span><strong>출국 준비물</strong><small>빠짐없이 챙기기</small></a>
           <a href="#itinerary"><span aria-hidden="true">🗓️</span><strong>나의 일정</strong><small>날짜별 확인 · 수정</small></a>
-          <a href="#entry"><span aria-hidden="true">🛂</span><strong>입국심사 준비</strong><small>서류와 질문</small></a>
           <a href="#places"><span aria-hidden="true">📍</span><strong>관광지 정보</strong><small>댈러스와 근교</small></a>
           <a href="#stay"><span aria-hidden="true">🛏️</span><strong>숙소 정보</strong><small>실제 숙소 저장</small></a>
-          <a href="#medicine"><span aria-hidden="true">💊</span><strong>의약품 준비</strong><small>복용약 기록</small></a>
           <a href="#baggage"><span aria-hidden="true">🛄</span><strong>수하물·세관</strong><small>반입 기준 확인</small></a>
           <a href="#contacts"><span aria-hidden="true">📞</span><strong>비상 연락처</strong><small>필요할 때 바로</small></a>
           <a href="#notes"><span aria-hidden="true">📝</span><strong>나의 메모장</strong><small>잊지 않게 적기</small></a>
@@ -68,6 +66,7 @@
         </div>
         <a class="translation-banner" href="#translate"><span aria-hidden="true">가 ↔ A</span><div><strong>영어가 어려워도 괜찮아요</strong><p>파파고 · 실시간 통역 사용법</p></div></a>
         <section class="card"><h2>아버님의 미국 여행</h2><dl><dt>여행</dt><dd>회사 동료들과 함께하는 관광 여행</dd><dt>출발</dt><dd>12월 8일(화) 18:50<br>인천 제1터미널 · KE5031<br>실제 운항: 아메리칸항공(AA)</dd><dt>미국 도착</dt><dd>12월 8일(화) 16:50<br>댈러스 포트워스(DFW) 터미널 D<br>미국 현지 시간</dd><dt>한국 도착</dt><dd>12월 24일(목) 17:35<br>인천 제2터미널 · KE0032</dd></dl><a href="#schedule">항공권 상세 보기</a></section>
+        <a class="button wide" style="flex-direction:column;gap:2px" href="#archive"><span><span aria-hidden="true">📦</span> 지난 안내 보관함</span><small class="muted">입국심사 · 복용약 안내 다시 보기</small></a>
       </section>
       <section class="page" id="checklist" hidden aria-labelledby="checklist-title"><div class="eyebrow">출발 전 하나씩</div><h1 id="checklist-title">출국 준비물</h1><p>챙긴 물건을 누르면 자동 저장됩니다.</p><div class="progress-card"><div class="between"><strong id="list-count"></strong><strong id="list-percent"></strong></div><progress id="list-progress" max="31" value="0" aria-label="준비물 완료율"></progress></div><label class="check-row filter"><input type="checkbox" id="incomplete-only">미완료 항목만 보기</label><div id="checklist-groups"></div><p id="all-done" class="notice success" hidden>모두 준비했어요! 출국 전 실제 서류와 짐을 한 번 더 확인하세요.</p><button class="danger-button" id="reset-checklist">체크리스트 전체 초기화</button><p class="muted">초기화해도 일정·숙소·연락처·복용약은 유지됩니다. 영문 처방전은 서류와 의약품에서 각각 점검합니다.</p></section>
       <section class="page" id="itinerary" hidden aria-labelledby="itinerary-title"><div class="eyebrow">함께하는 미국 여행</div><h1 id="itinerary-title">나의 일정</h1><p>2026년 12월 8일(화) ~ 23일(수)<br>미국 현지 일정 · 16일</p><div class="notice important"><strong>일정표 기준 · 이동은 우버(Uber)</strong><p>날씨·운영 상황에 따라 동행자와 조정하세요. 숙소는 일정표상 예정이며 현금 결제 예정으로 표시되어 있습니다. 12월 13일은 달력상 일요일로 표시했습니다.</p></div><p>날짜별 <strong>이 일정 수정하기</strong>를 누르면 날짜, 방문 장소, 숙소를 바꿀 수 있어요. 입력한 내용은 이 기기에 자동 저장되며 오프라인에서도 수정할 수 있습니다.</p><a class="button wide" href="#schedule">항공편 · 출국 일정 수정</a><div id="itinerary-cards"></div><a class="button wide" href="#notes">여행 메모 남기기</a></section>
@@ -83,6 +82,7 @@
       <section class="page" id="notes" hidden aria-labelledby="notes-title"><div class="eyebrow">생각날 때 바로</div><h1 id="notes-title">나의 메모장</h1><p>약속 장소, 필요한 물건, 여행 중 기억할 일을 적어 두세요. 인터넷이 없어도 저장됩니다.</p><label class="field"><span>자유롭게 적으세요</span><textarea id="notes-text" maxlength="20000" rows="14" placeholder="예: 여권은 작은 가방 앞주머니에 넣기"></textarea></label><p id="notes-status" role="status"></p><div class="actions"><button id="copy-notes">메모 복사</button><button id="clear-notes" class="danger-button">메모 모두 지우기</button></div><p class="muted">이 기기·브라우저에만 저장됩니다. 앱 업데이트는 메모를 지우지 않습니다. 사이트 데이터 삭제나 앱 제거 시 기록이 사라질 수 있습니다.</p></section>
       <section class="page" id="reminder" hidden aria-labelledby="reminder-title"><div class="eyebrow">출발 전 마지막 준비</div><h1 id="reminder-title">12월 8일 오전 10시까지 준비</h1><div class="notice important"><strong>2026년 12월 8일(화)<br>오전 10시까지</strong><p>아래 네 가지를 챙겨 두세요. 비행기는 같은 날 오후 6시 50분 인천 제1터미널에서 출발합니다.</p></div><div class="card"><ol><li>여권</li><li>복용약</li><li>휴대전화와 충전기</li><li>짐</li></ol><a class="button primary wide" href="#checklist">준비물 확인하러 가기</a></div><details class="card"><summary><strong>가족용: 휴대전화 캘린더에 알림 저장</strong></summary><p>이 앱은 닫혀 있을 때 스스로 알림을 보내지 못합니다. 알림이 필요하면 가족이 아래 파일로 캘린더에 저장해 주세요.</p><p>파일을 내려받아 삼성 캘린더 등 캘린더 앱으로 열고 <strong>저장</strong>합니다. 오전 9시 30분과 10시 알림이 들어 있습니다. 저장 화면에서 날짜와 알림이 유지됐는지 확인하세요.</p><a class="button primary wide" href="assets/ready-reminder.ics" download="출국준비-12월8일-10시.ics">캘린더 알림 파일 받기</a><div class="actions"><a class="button" id="google-calendar" target="_blank" rel="noopener noreferrer">Google 캘린더에 등록</a></div><p>Google 캘린더는 <strong>알림 추가 → 30분 전 / 일정 시작 시간</strong>을 직접 확인하고 저장하세요. 설정 → 알림에서 캘린더 앱의 알림이 허용돼 있는지도 확인합니다.</p></details></section>
       <section class="page" id="study" hidden aria-labelledby="study-title"><div class="eyebrow">하루 7번, 조금씩 익혀요</div><h1 id="study-title">오늘의 공부</h1><div id="study-now"></div><h2>오늘 공부</h2><div id="study-today"></div><details class="card" id="study-past-box" hidden><summary><strong>지난 공부 다시 보기</strong></summary><div id="study-past"></div></details><a class="button wide" href="#home">처음 화면으로</a></section>
+      <section class="page" id="archive" hidden aria-labelledby="archive-title"><div class="eyebrow">출발 전에 보시던 안내</div><h1 id="archive-title">지난 안내 보관함</h1><p>필요할 때 다시 열어 보세요. 저장해 둔 복용약 기록도 그대로 있어요.</p><div class="source-links"><a class="button wide" href="#entry"><span aria-hidden="true">🛂</span> 입국심사 준비</a><a class="button wide" href="#medicine"><span aria-hidden="true">💊</span> 복용약 준비</a><a class="button wide" href="#airport-meds"><span aria-hidden="true">🗣️</span> 공항 직원이 약을 물어볼 때</a></div><a class="button primary wide" href="#home">처음 화면으로</a></section>
     </main>
     <footer class="footer">안전한 출국을 응원합니다.<br>정보 확인 · 2026.12.02 <a href="#home">홈으로</a></footer>
   </div>

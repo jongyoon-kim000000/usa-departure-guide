@@ -137,7 +137,7 @@
     pages.forEach(p=>p.hidden=p.id!==id);
     if(id==='airport-meds')renderAirportMeds();
     if(id==='study')try{renderStudy();}catch{}
-    const nav={study:'home',itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage','airport-meds':'baggage',stay:'places'}[id]||id;
+    const nav={study:'home',itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',archive:'home',entry:'home',medicine:'home','airport-meds':'home',stay:'places'}[id]||id;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     document.title=$('#'+id+' h1').textContent.replace(/\s+/g,' ')+' | 출국 가이드';
     if(focus){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
