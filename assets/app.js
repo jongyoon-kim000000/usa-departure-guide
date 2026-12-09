@@ -28,7 +28,7 @@
   }
   function toast(text) {clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200);}
   function dialog(title,text,action=null,copyText='') {
-    $('#dialog-title').textContent=title;$('#dialog-text').textContent=text;
+    $('#message-dialog').classList.remove('phrase-dialog');$('#dialog-title').textContent=title;$('#dialog-text').textContent=text;
     $('#dialog-confirm').hidden=!action;confirmAction=action;
     $('#manual-copy').hidden=!copyText;$('#manual-copy').value=copyText;
     $('#message-dialog').showModal();
@@ -132,17 +132,60 @@
   }
   $('#translator-cards').innerHTML=GUIDE.translators.map(t=>`<article class="card"><span class="tag green">${t.badge}</span><h2>${t.title}</h2><p><strong>${t.subtitle}</strong></p><p>${t.intro}</p><div class="actions">${external(t.android,'갤럭시·안드로이드 설치','button primary')}${external(t.ios,'아이폰 설치','button')}</div><div class="source-links">${external(t.web,'설치 없이 웹 번역 열기')}</div><h3>이 순서대로 해 보세요</h3><ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="notice important"><strong>인터넷이 없을 때</strong><p>${t.offline}</p></div><div class="source-links">${external(t.help,'공식 오프라인 사용 안내')}${external(t.voice,'공식 음성·대화 사용 안내')}</div></article>`).join('');
   function route(focus=false) {
-    const pages=[...document.querySelectorAll('.page')];let id=location.hash.slice(1)||'home';
+    const pages=[...document.querySelectorAll('.page')];let [id,part]=(location.hash.slice(1)||'home').split('/');
     if(!pages.some(p=>p.id===id))id='home';
     pages.forEach(p=>p.hidden=p.id!==id);
+    if(id==='home')renderLifeHome();
+    if(id==='daily')renderDaily();
     if(id==='airport-meds')renderAirportMeds();
     if(id==='study')try{renderStudy();}catch{}
-    const nav={study:'home',itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',archive:'home',entry:'home',medicine:'home','airport-meds':'home',stay:'places'}[id]||id;
+    const nav={daily:'daily',study:'daily',itinerary:'home',life:'life',help:'help',contacts:'help',baggage:'home',checklist:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',archive:'home',entry:'home',medicine:'home','airport-meds':'home',stay:'places'}[id]||id;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-    document.title=$('#'+id+' h1').textContent.replace(/\s+/g,' ')+' | 출국 가이드';
+    document.title=$('#'+id+' h1').textContent.replace(/\s+/g,' ')+' | 미국 생활 도우미';
     if(focus){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
+    if(id==='life'&&part){const target=[...document.querySelectorAll('[data-life]')].find(el=>el.dataset.life===part);if(target){target.open=true;target.scrollIntoView();}}
+    if(id==='study'&&part==='phone'){$('#phone-help').open=true;$('#phone-help').scrollIntoView();}
   }
   window.addEventListener('hashchange',()=>route(true));
+  let dailyChoice=null,dailyStep=0,dailyDefault=0;
+  function phraseCard(en,pron,ko) {
+    return `<div class="show-officer"><p>${esc(ko)}</p><p class="pronunciation">${esc(pron)}</p><p lang="en"><strong>${esc(en)}</strong></p><div class="actions">${speakBtn(en)}<button type="button" data-show-phrase="${esc(JSON.stringify([en,pron,ko]))}">크게 보여주기</button></div></div>`;
+  }
+  function renderDaily() {
+    const tip=GUIDE.daily[dailyChoice??dailyDefault];
+    dailyStep=Math.min(dailyStep,tip.steps.length-1);
+    $('#daily-guide').innerHTML=`<h2>${esc(tip.title)}</h2><p>${esc(tip.why)}</p><section class="card"><p id="daily-step-count">${dailyStep+1} / ${tip.steps.length} 단계</p><p id="daily-step" tabindex="-1">${esc(tip.steps[dailyStep])}</p><div class="actions"><button type="button" data-step="-1"${dailyStep===0?' disabled':''}>이전 단계</button><button type="button" data-step="1"${dailyStep===tip.steps.length-1?' disabled':''}>다음 단계</button></div></section><h2>이렇게 말해 보세요</h2>${phraseCard(tip.en,tip.pron,tip.ko)}<a class="button primary wide" href="${tip.href}">${esc(tip.link)}</a>${tip.source?`<p class="muted">확인한 날: 2026-12-09 · ${external(tip.source[0],tip.source[1])}</p>`:''}<p>도움이 필요하면 담당자에게 이 화면을 보여 주세요.</p>`;
+    $('#daily-topics').innerHTML=GUIDE.daily.map((t,i)=>`<button type="button" data-daily-topic="${i}"${i===(dailyChoice??dailyDefault)?' aria-current="true"':''}>${esc(t.title)}</button>`).join('');
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-daily-today]')){dailyChoice=null;dailyStep=0;renderDaily();}
+    const topic=e.target.closest('[data-daily-topic]');
+    if(topic){dailyChoice=Number(topic.dataset.dailyTopic);dailyStep=0;renderDaily();$('#daily-topics').closest('details').open=false;$('#daily-step').focus();}
+    const step=e.target.closest('[data-step]');
+    if(step){const tip=GUIDE.daily[dailyChoice??dailyDefault];dailyStep=Math.max(0,Math.min(tip.steps.length-1,dailyStep+Number(step.dataset.step)));renderDaily();$('#daily-step').focus();}
+    const show=e.target.closest('[data-show-phrase]');
+    if(show){const [en,pron,ko]=JSON.parse(show.dataset.showPhrase);dialog('이 화면을 보여 주세요',`${en}\n\n${pron}\n\n${ko}`);$('#message-dialog').classList.add('phrase-dialog');}
+  });
+  function renderLifeHome() {
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+    const date=`${parts.year}-${parts.month}-${parts.day}`,day=Math.round((Date.parse(date+'T00:00:00Z')-Date.parse('2026-12-08T00:00:00Z'))/86400000);
+    dailyDefault=Math.max(0,day-1)%GUIDE.daily.length;
+    const tip=GUIDE.daily[dailyDefault];
+    $('#daily-card').innerHTML=`<p class="tag">오늘은 이것 하나</p><h2>${esc(tip.title)}</h2><p>${esc(tip.ko)}</p><p class="pronunciation">${esc(tip.pron)}</p><a class="button primary wide" href="#daily" data-daily-today>한 단계씩 해 보기</a>`;
+    $('#life-days').textContent=day<0?'미국 생활을 준비해요':day===15?'미국 16일째 · 귀국하는 날':`미국 ${day+1}일째`+(day<15?` · 귀국까지 ${15-day}일`:'');
+    const today=GUIDE.itinerary.map((d,i)=>{
+      const edit=record(state.itineraryEdits[i])?state.itineraryEdits[i]:{};
+      return {date:typeof edit.date==='string'?edit.date:`2026-12-${String(i+8).padStart(2,'0')}`,title:typeof edit.title==='string'?edit.title:d.title,stops:typeof edit.details==='string'?edit.details.split('\n').filter(t=>t.trim()):d.stops.map(s=>s[0])};
+    }).filter(d=>d.date===date);
+    const card=$('#today-trip');card.hidden=day<0||day>15||!today.length;
+    card.innerHTML=card.hidden?'':`<h2>참고 일정 · 확인 필요</h2><p>이전 여행 계획이에요. 오늘 갈 곳은 담당자와 확인하세요.</p>${today.map(d=>`<h3>${esc(d.title)}</h3><ul>${d.stops.slice(0,3).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}<a class="button wide" href="#itinerary">자세히</a>`;
+    $('#return-card').hidden=day<13||day>15;
+  }
+  function renderLife() {
+    $('#life-phrases').innerHTML=GUIDE.life.map(([id,title,phrases])=>`<details class="card" name="life-situation" data-life="${id}"><summary>${esc(title)}</summary>${id==='pharmacy'?'<p>시브이에스(CVS)·월그린스(Walgreens) 같은 약국에서, 실제 증상에 맞는 문장만 보여 주세요. 약 선택과 복용법은 약사에게 확인하세요.</p>':''}${id==='ride'?'<a class="button wide" href="#stay">목적지로 쓸 숙소 주소</a>':''}${phrases.map(([en,pron,ko])=>phraseCard(en,pron,ko)).join('')}</details>`).join('');
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderLifeHome();});
+  setInterval(renderLifeHome,60000);
   function renderItinerary() {
     $('#itinerary-cards').innerHTML=GUIDE.itinerary.map((day,i)=>{
       const original={date:`2026-12-${String(i+8).padStart(2,'0')}`,title:day.title,details:day.stops.map(([ko,en])=>ko+(en?' ('+en+')':'')).join('\n'),stay:day.stay};
@@ -260,22 +303,29 @@
     return {date:`${p.year}-${p.month}-${p.day}`,min,idx};
   }
   const speakBtn=text=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'?`<button type="button" class="button" data-speak="${esc(text)}">🔊 듣기</button>`:'';
+  function lessonText(value) {
+    let text=String(value??'');
+    for(const [en,ko] of Object.entries(GUIDE.readings))text=text.split(en).join(en+' ('+ko+')');
+    text=text.replaceAll('호텔 직원','함께 지내는 분').replaceAll('호텔 와이파이','숙소 와이파이').replaceAll('호텔 이름이 보이는 것','담당자가 알려 준 와이파이 이름').replaceAll('호텔 프런트','숙소 담당자');
+    return esc(text);
+  }
   function lessonHtml(l,time,brief){
     const head=`<span class="tag">${time?esc(time)+' · ':''}${KIND[l.kind]||''}</span><h3>${esc(l.title)}</h3>`;
     if(l.kind==='english'){
       const r=record(l.reply)?l.reply:null;
-      return `${head}<p class="study-en" lang="en">${esc(l.en)}</p><p class="study-pron">${esc(l.pron)}</p><p>${esc(l.ko)}</p>${speakBtn(l.en)}${!brief&&r?`<p class="muted">상대가 이렇게 말해요</p><p class="study-en small" lang="en">${esc(r.en)}</p><p>${esc(r.pron)} · ${esc(r.ko)}</p>${speakBtn(r.en)}`:''}${!brief&&l.tip?`<p class="muted">${esc(l.tip)}</p>`:''}`;
+      return `${head}<p class="study-en" lang="en">${esc(l.en)}</p><p class="study-pron">${esc(l.pron)}</p><p>${esc(l.ko)}</p>${speakBtn(l.en)}${!brief&&r?`<p class="muted">상대가 이렇게 말해요</p><p class="study-en small" lang="en">${esc(r.en)}</p><p>${esc(r.pron)} · ${esc(r.ko)}</p>${speakBtn(r.en)}`:''}${!brief&&l.tip?`<p class="muted">${lessonText(l.tip)}</p>`:''}`;
     }
-    if(brief)return `${head}<p><strong>${esc(l.body)}</strong></p>`;
-    if(l.kind==='phone')return `${head}<p><strong>${esc(l.body)}</strong></p><ol>${(Array.isArray(l.steps)?l.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${l.note?`<p class="muted">${esc(l.note)}</p>`:''}`;
-    return `${head}<p><strong>${esc(l.body)}</strong></p><p>${esc(l.text)}</p>`;
+    if(brief)return `${head}<p><strong>${lessonText(l.body)}</strong></p>`;
+    if(l.kind==='phone')return `${head}<p><strong>${lessonText(l.body)}</strong></p><ol>${(Array.isArray(l.steps)?l.steps:[]).map(s=>`<li>${lessonText(s)}</li>`).join('')}</ol>${l.note?`<p class="muted">${lessonText(l.note)}</p>`:''}`;
+    return `${head}<p><strong>${lessonText(l.body)}</strong></p><p>${lessonText(l.text)}</p>`;
   }
   function renderStudy(){
     const card=$('#study-card'),cur=$('#study-now'),today=$('#study-today'),past=$('#study-past'),box=$('#study-past-box');
     card.hidden=true;
-    if(!lessons){cur.innerHTML='<p class="muted">공부 내용을 불러오는 중이에요…</p>';today.innerHTML=past.innerHTML='';box.hidden=true;return;}
+    if(!lessons){$('#phone-lessons').textContent='폰 사용법을 불러오는 중이에요…';cur.innerHTML='<p class="muted">공부 내용을 불러오는 중이에요…</p>';today.innerHTML=past.innerHTML='';box.hidden=true;return;}
     const {date,min,idx}=lessonClock(),days=record(lessons.days)?lessons.days:{},list=Array.isArray(days[date])?days[date]:[];
     const now=idx>=0?list[idx]:null,next=lessons.slots.find(t=>slotMin(t)>min);
+    $('#phone-lessons').innerHTML=Object.values(days).flat().filter(l=>l?.kind==='phone').map(l=>`<details class="card"><summary>${esc(l.title)}</summary>${lessonHtml(l,'')}</details>`).join('');
     card.innerHTML=now?`${lessonHtml(now,'',true)}<a class="button primary wide" href="#study">오늘 공부 모두 보기</a>`:'';card.hidden=!now;
     cur.innerHTML=now?`<div class="card"><strong>지금 공부</strong>${lessonHtml(now,slotLabel(lessons.slots[idx]))}</div>`:`<p class="muted">${next?slotLabel(next)+'에 새 공부를 알려 드려요.':'오늘 공부는 여기까지예요. 내일 또 만나요.'}</p>`;
     today.innerHTML=lessons.slots.map((t,i)=>i===idx||!list[i]?'':i>idx?`<p class="muted">${slotLabel(t)}에 알려 드려요.</p>`:`<div class="card">${lessonHtml(list[i],slotLabel(t))}</div>`).join('')||'<p class="muted">오늘은 공부가 없어요.</p>';
@@ -283,7 +333,7 @@
     past.innerHTML=old.map(d=>`<h3>${+d.slice(5,7)}월 ${+d.slice(8)}일</h3>${(Array.isArray(days[d])?days[d]:[]).map((l,i)=>l?`<div class="card">${lessonHtml(l,slotLabel(lessons.slots[i]))}</div>`:'').join('')}`).join('');
     box.hidden=!old.length;
   }
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-speak]');if(!b)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.speak);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-speak]');if(!b)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.speak);u.lang='en-US';u.rate=.85;u.onerror=()=>toast('소리가 나오지 않으면 한글 발음을 읽거나 크게 보여주기를 눌러 주세요.');speechSynthesis.speak(u);}catch{toast('한글 발음을 읽거나 크게 보여주기를 눌러 주세요.');}});
   async function loadLessons(){
     try{const res=await fetch('./lessons.json');if(!res.ok)throw new Error('lessons '+res.status);lessons=await res.json();renderStudy();}catch{if(!lessons)$('#study-now').innerHTML='<p class="muted">공부 내용을 불러오지 못했어요. 인터넷에 연결해 주세요.</p>';}
   }
@@ -311,5 +361,5 @@
 
   window.addEventListener('offline',()=>toast('오프라인입니다. 저장된 기본 안내를 이용하세요.'));
   window.addEventListener('online',()=>toast('인터넷에 연결되었습니다.'));
-  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();loadNotices();loadLessons();setupPush().catch(()=>{});
+  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();renderLife();renderLifeHome();route();setupOffline();loadNotices();loadLessons();setupPush().catch(()=>{});
 })();

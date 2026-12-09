@@ -12,3 +12,31 @@ body.large .actions>*{flex-basis:auto}
 .show-officer{background:var(--paper);border:3px solid var(--navy)}.show-officer p{font-size:1.4rem;line-height:1.55;margin:.5em 0}.show-officer h2{margin-top:.8em}#airport-meds li{margin:.4em 0}
 
 .study-en{font-size:1.9rem;font-weight:750;line-height:1.35;margin:.3em 0}.study-en.small{font-size:1.4rem}.study-pron{font-size:1.4rem;font-weight:650;color:var(--navy);margin:.2em 0}#study-card h3,#study h3{margin:.2em 0 .4em}#study .card{margin-bottom:16px}
+
+/* 생활 안내는 저장된 글자 설정과 별개로 최소 24px로 읽을 수 있게 한다. */
+#home,#life,#help,#phone-help{font-size:max(24px,1rem)}
+#home .menu-grid{grid-template-columns:1fr}
+#home .menu-grid a{font-size:inherit;flex-direction:row;align-items:center}
+#home .menu-grid a>span{margin:0}
+#life details{margin-top:20px}
+#life summary{cursor:pointer;font-weight:750;min-height:54px}
+#life .show-officer,#help .show-officer{padding:14px;border-radius:12px;margin:18px 0}
+#life .show-officer p,#help .show-officer p{font-size:max(24px,1rem)}
+#life .show-officer p[lang=en],#help .show-officer p[lang=en]{font-size:max(30px,1.4rem)}
+#life-days{font-weight:750}
+#help .muted{font-size:18px}
+#phone-help .card{padding:14px}
+#life details,#phone-help{scroll-margin-top:70px}
+
+#daily,#stay,#daily-card{font-size:max(24px,1rem)}
+#daily .pronunciation,#life .pronunciation{font-weight:750;color:var(--navy)}
+#daily .show-officer{padding:16px;border-radius:14px;margin-bottom:22px}
+#daily .show-officer p{font-size:max(24px,1rem)}
+#daily .show-officer p[lang=en]{font-size:max(30px,1.4rem)}
+#daily-step{font-weight:750;scroll-margin-top:80px}
+#daily .muted{font-size:18px}
+#daily .actions,#life .actions{flex-direction:column;align-items:stretch}
+#daily .actions>*,#life .actions>*{flex-basis:auto;min-height:56px}
+#dialog-text{white-space:pre-line}
+.phrase-dialog #dialog-text{font-size:max(28px,1.3rem);line-height:1.6}
+.phrase-dialog{max-width:540px}

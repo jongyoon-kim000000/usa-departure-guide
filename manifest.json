@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "미국 출국 준비 가이드",
-  "short_name": "미국 출국",
-  "description": "준비물, 일정과 연락처를 내 기기에 저장하는 미국 출국 가이드",
+  "name": "미국 생활 도우미",
+  "short_name": "미국 생활",
+  "description": "미국에서 오늘 일정, 말하기와 급할 때 도움을 찾는 생활 도우미",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",

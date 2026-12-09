@@ -1,0 +1,35 @@
+<!-- 변경 전 홈 전체: 진행률·마감 안내·D-Day·타일 원문 포함 -->
+      <section class="page" id="home" aria-labelledby="home-title">
+        <div id="notices" aria-live="polite"></div>
+        <div id="study-card" class="card" hidden></div>
+        <div id="push-card" class="card" hidden>
+          <strong>새 소식과 매일 공부 알림을 폰으로 받기</strong>
+          <p id="push-text">아래 버튼을 누르면 “알림을 보내도록 허용할까요?”라고 물어요. <b>허용</b>을 눌러 주세요.</p>
+          <button id="push-on" class="button primary wide" type="button">알림 켜기</button>
+        </div>
+        <div class="eyebrow">차근차근 준비하는 첫걸음</div>
+        <h1 id="home-title">🇺🇸 미국 출국<br>준비 가이드</h1>
+        <p class="intro">낯선 여행도, 하나씩 준비하면<br>안심하고 떠날 수 있어요.</p>
+        <div class="journey" aria-label="인천에서 댈러스, 오클라호마 여행 후 댈러스로 복귀"><span>인천</span><span aria-hidden="true">✈</span><span>댈러스</span><span aria-hidden="true">···</span><strong>오클라호마</strong></div>
+        <a href="#schedule" class="date-strip"><span id="dday">출국일을 입력해 주세요</span><span>일정 관리 ＋</span></a>
+        <section class="progress-card" aria-label="준비물 진행률">
+          <div class="between"><h2>나의 출국 준비</h2><strong id="home-percent">0%</strong></div>
+          <progress id="home-progress" max="31" value="0" aria-label="출국 준비물 완료율"></progress>
+          <div class="between"><span id="home-count">0 / 31개 완료</span><a href="#checklist">준비물 확인</a></div>
+        </section>
+        <div class="notice important"><strong>12월 8일(화) 오전 10시까지<br>준비를 마쳐 주세요</strong><p>여권 · 복용약 · 휴대전화 · 짐을 마지막으로 확인하세요.</p><a href="#reminder">가족용: 캘린더에 알림 저장</a></div><p id="home-offline" class="muted" role="status">오프라인 저장 확인 중…</p>
+        <h2 class="section-heading">무엇을 확인할까요?</h2>
+        <div class="menu-grid">
+          <a href="#checklist"><span aria-hidden="true">🧳</span><strong>출국 준비물</strong><small>빠짐없이 챙기기</small></a>
+          <a href="#itinerary"><span aria-hidden="true">🗓️</span><strong>나의 일정</strong><small>날짜별 확인 · 수정</small></a>
+          <a href="#places"><span aria-hidden="true">📍</span><strong>관광지 정보</strong><small>댈러스와 근교</small></a>
+          <a href="#stay"><span aria-hidden="true">🛏️</span><strong>숙소 정보</strong><small>실제 숙소 저장</small></a>
+          <a href="#baggage"><span aria-hidden="true">🛄</span><strong>수하물·세관</strong><small>반입 기준 확인</small></a>
+          <a href="#contacts"><span aria-hidden="true">📞</span><strong>비상 연락처</strong><small>필요할 때 바로</small></a>
+          <a href="#notes"><span aria-hidden="true">📝</span><strong>나의 메모장</strong><small>잊지 않게 적기</small></a>
+          <a href="#schedule"><span aria-hidden="true">✈️</span><strong>항공편 정보</strong><small>출발·귀국 확인</small></a>
+        </div>
+        <a class="translation-banner" href="#translate"><span aria-hidden="true">가 ↔ A</span><div><strong>영어가 어려워도 괜찮아요</strong><p>파파고 · 실시간 통역 사용법</p></div></a>
+        <section class="card"><h2>아버님의 미국 여행</h2><dl><dt>여행</dt><dd>회사 동료들과 함께하는 관광 여행</dd><dt>출발</dt><dd>12월 8일(화) 18:50<br>인천 제1터미널 · KE5031<br>실제 운항: 아메리칸항공(AA)</dd><dt>미국 도착</dt><dd>12월 8일(화) 16:50<br>댈러스 포트워스(DFW) 터미널 D<br>미국 현지 시간</dd><dt>한국 도착</dt><dd>12월 24일(목) 17:35<br>인천 제2터미널 · KE0032</dd></dl><a href="#schedule">항공권 상세 보기</a></section>
+        <a class="button wide" style="flex-direction:column;gap:2px" href="#archive"><span><span aria-hidden="true">📦</span> 지난 안내 보관함</span><small class="muted">입국심사 · 복용약 안내 다시 보기</small></a>
+      </section>
