@@ -136,7 +136,8 @@
     if(!pages.some(p=>p.id===id))id='home';
     pages.forEach(p=>p.hidden=p.id!==id);
     if(id==='airport-meds')renderAirportMeds();
-    const nav={itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage','airport-meds':'baggage',stay:'places'}[id]||id;
+    if(id==='study')try{renderStudy();}catch{}
+    const nav={study:'home',itinerary:'home',notes:'home',reminder:'home',schedule:'home',translate:'home',entry:'baggage',medicine:'baggage','airport-meds':'baggage',stay:'places'}[id]||id;
     document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     document.title=$('#'+id+' h1').textContent.replace(/\s+/g,' ')+' | 출국 가이드';
     if(focus){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
@@ -247,6 +248,46 @@
     try{const res=await fetch('./notices.json',{cache:'no-store'});if(!res.ok)throw new Error('notices '+res.status);const list=await res.json();showNotices(list);try{localStorage.setItem(NOTICE_KEY,JSON.stringify(list));}catch{}}catch{}
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadNotices();});
+  // 매일 공부: lessons.json(댈러스 시각 기준 하루 7칸)을 받아 홈 카드와 #study 화면에 그린다. 푸시는 worker가 칸 시각에 보낸다.
+  let lessons=null;
+  const lessonNow=()=>window.__LESSON_NOW__??Date.now(); // 시험이 시각을 바꿔 넣는 자리
+  const slotMin=t=>+t.slice(0,2)*60+ +t.slice(3);
+  const slotLabel=t=>(+t.slice(0,2)<12?'오전 ':'오후 ')+(+t.slice(0,2)%12||12)+'시';
+  const KIND={english:'🗣 영어',phone:'📱 폰 사용법',culture:'🗽 미국 문화'};
+  function lessonClock(){
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:lessons.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(lessonNow()).map(x=>[x.type,x.value]));
+    const min=(+p.hour%24)*60+ +p.minute;let idx=-1;lessons.slots.forEach((t,i)=>{if(slotMin(t)<=min)idx=i;});
+    return {date:`${p.year}-${p.month}-${p.day}`,min,idx};
+  }
+  const speakBtn=text=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'?`<button type="button" class="button" data-speak="${esc(text)}">🔊 듣기</button>`:'';
+  function lessonHtml(l,time,brief){
+    const head=`<span class="tag">${time?esc(time)+' · ':''}${KIND[l.kind]||''}</span><h3>${esc(l.title)}</h3>`;
+    if(l.kind==='english'){
+      const r=record(l.reply)?l.reply:null;
+      return `${head}<p class="study-en" lang="en">${esc(l.en)}</p><p class="study-pron">${esc(l.pron)}</p><p>${esc(l.ko)}</p>${speakBtn(l.en)}${!brief&&r?`<p class="muted">상대가 이렇게 말해요</p><p class="study-en small" lang="en">${esc(r.en)}</p><p>${esc(r.pron)} · ${esc(r.ko)}</p>${speakBtn(r.en)}`:''}${!brief&&l.tip?`<p class="muted">${esc(l.tip)}</p>`:''}`;
+    }
+    if(brief)return `${head}<p><strong>${esc(l.body)}</strong></p>`;
+    if(l.kind==='phone')return `${head}<p><strong>${esc(l.body)}</strong></p><ol>${(Array.isArray(l.steps)?l.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${l.note?`<p class="muted">${esc(l.note)}</p>`:''}`;
+    return `${head}<p><strong>${esc(l.body)}</strong></p><p>${esc(l.text)}</p>`;
+  }
+  function renderStudy(){
+    const card=$('#study-card'),cur=$('#study-now'),today=$('#study-today'),past=$('#study-past'),box=$('#study-past-box');
+    card.hidden=true;
+    if(!lessons){cur.innerHTML='<p class="muted">공부 내용을 불러오는 중이에요…</p>';today.innerHTML=past.innerHTML='';box.hidden=true;return;}
+    const {date,min,idx}=lessonClock(),days=record(lessons.days)?lessons.days:{},list=Array.isArray(days[date])?days[date]:[];
+    const now=idx>=0?list[idx]:null,next=lessons.slots.find(t=>slotMin(t)>min);
+    card.innerHTML=now?`${lessonHtml(now,'',true)}<a class="button primary wide" href="#study">오늘 공부 모두 보기</a>`:'';card.hidden=!now;
+    cur.innerHTML=now?`<div class="card"><strong>지금 공부</strong>${lessonHtml(now,slotLabel(lessons.slots[idx]))}</div>`:`<p class="muted">${next?slotLabel(next)+'에 새 공부를 알려 드려요.':'오늘 공부는 여기까지예요. 내일 또 만나요.'}</p>`;
+    today.innerHTML=lessons.slots.map((t,i)=>i===idx||!list[i]?'':i>idx?`<p class="muted">${slotLabel(t)}에 알려 드려요.</p>`:`<div class="card">${lessonHtml(list[i],slotLabel(t))}</div>`).join('')||'<p class="muted">오늘은 공부가 없어요.</p>';
+    const old=Object.keys(days).filter(d=>d<date).sort().reverse();
+    past.innerHTML=old.map(d=>`<h3>${+d.slice(5,7)}월 ${+d.slice(8)}일</h3>${(Array.isArray(days[d])?days[d]:[]).map((l,i)=>l?`<div class="card">${lessonHtml(l,slotLabel(lessons.slots[i]))}</div>`:'').join('')}`).join('');
+    box.hidden=!old.length;
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-speak]');if(!b)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.speak);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);});
+  async function loadLessons(){
+    try{const res=await fetch('./lessons.json');if(!res.ok)throw new Error('lessons '+res.status);lessons=await res.json();renderStudy();}catch{if(!lessons)$('#study-now').innerHTML='<p class="muted">공부 내용을 불러오지 못했어요. 인터넷에 연결해 주세요.</p>';}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&lessons)try{renderStudy();}catch{}});
   // 알림 켜기: 버튼을 한 번 누르고 "허용"하면, 새 공지가 올라올 때 폰 알림이 온다(worker/ 참고). PUSH_URL이 비어 있으면 카드는 숨겨 둔다.
   const PUSH_URL='https://usa-guide-push.usa-guide-push.workers.dev';const PUSH_KEY='BE7cGtQHGJ4mnDtSpLSuvCoCd0nOVtGHC6ysJNciaazRqA4Bq48y6aMZrZPCBe-mqjN_33EFGfPoYP7-BpbCT0w';
   const pushCard=$('#push-card'),pushText=$('#push-text'),pushBtn=$('#push-on');
@@ -270,5 +311,5 @@
 
   window.addEventListener('offline',()=>toast('오프라인입니다. 저장된 기본 안내를 이용하세요.'));
   window.addEventListener('online',()=>toast('인터넷에 연결되었습니다.'));
-  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();loadNotices();setupPush().catch(()=>{});
+  applyPrefs();renderChecklist();renderContacts();updateStay();updateSchedule();renderMedicines();renderPlaces();renderTrip();route();setupOffline();loadNotices();loadLessons();setupPush().catch(()=>{});
 })();

@@ -10,3 +10,5 @@ body.large .actions>*{flex-basis:auto}
 .progress-card h2{font-size:1.34rem}
 
 .show-officer{background:var(--paper);border:3px solid var(--navy)}.show-officer p{font-size:1.4rem;line-height:1.55;margin:.5em 0}.show-officer h2{margin-top:.8em}#airport-meds li{margin:.4em 0}
+
+.study-en{font-size:1.9rem;font-weight:750;line-height:1.35;margin:.3em 0}.study-en.small{font-size:1.4rem}.study-pron{font-size:1.4rem;font-weight:650;color:var(--navy);margin:.2em 0}#study-card h3,#study h3{margin:.2em 0 .4em}#study .card{margin-bottom:16px}

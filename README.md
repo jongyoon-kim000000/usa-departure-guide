@@ -16,7 +16,8 @@
 - **공항 약 설명 화면(`#airport-meds`):** 복용약 화면 맨 위 버튼으로 엽니다. 직원에게 보여 줄 큰 영어 문장(관광객, 의사 처방 개인 약, 12/8~23 체류, 12/23 한국행)과 ‘복용약 준비’에 적어 둔 약 목록(영문 라벨)을 보여 줍니다. 약 정보는 사용자가 적은 값만 쓰고, 계획에 없는 다음 행선지나 ‘세계일주’ 같은 문장은 넣지 않았습니다(입국 심사에서 사실과 다르게 말하면 입국 거부 사유가 되므로, 실제 계획이 정해지면 그때 사실대로 추가). 근거는 미국 세관(CBP)·FDA 여행 중 약 안내(2026.12.06 확인).
 - **폰 알림(푸시, 2026-12-08, SW v10):** 홈의 ‘새 소식을 폰 알림으로 받기’ 카드에서 **알림 켜기**를 한 번 누르고 “허용”하면, `notices.json`에 새 공지(팁 제외)가 올라올 때 폰 알림이 옵니다. 알림을 누르면 앱이 열립니다. 새 공지를 올리는 방법은 그대로(파일 수정 후 `main` 푸시)이고, 서버가 5분마다 확인하므로 반영 뒤 보통 5~10분 안에 알림이 갑니다. 특정 공지를 알림 없이 올리려면 항목에 `"push": false`를 넣습니다. 팁(`tip: true`)은 알림을 보내지 않습니다. 서버는 `worker/`(Cloudflare Workers 무료 + KV, 주소 `https://usa-guide-push.usa-guide-push.workers.dev`)입니다. 서버는 내용 없는 신호만 보내고, 폰의 서비스 워커가 `notices.json`을 읽어 알림 글을 만듭니다. 알림이 이미 켜졌거나 브라우저가 지원하지 않으면 카드는 보이지 않고, 알림이 막혀 있으면 폰 설정 안내가 나옵니다.
   - 운영: 즉시 시험 알림은 `POST <워커 주소>/send`에 `Authorization: Bearer <ADMIN_TOKEN>`을 붙여 보냅니다(토큰은 로컬 `worker/.dev.vars`와 Cloudflare 비밀값에만 있고 저장소에는 없음). 서버 수정은 `cd worker; npx wrangler deploy`. 비밀값은 `VAPID_JWK`(서명 개인키, 로컬 `worker/.vapid.json`에도 보관·git 제외)와 `ADMIN_TOKEN`입니다. 구독은 최대 20대, 만료된 구독은 서버가 자동으로 지웁니다. KV 목록은 반영이 최대 1분쯤 늦을 수 있어, 켠 지 1분 안에 올라온 공지는 놓칠 수 있습니다.
-- 개발 검증: `tests/verify-trip.cjs`, `tests/verify-itinerary-edit.cjs`(나의 일정 수정·저장·오프라인·되돌리기·기존 저장값 보존), `tests/verify-notices.cjs`(공지판·무작위 팁), `tests/verify-airport-meds.cjs`(공항 약 설명 화면), `tests/verify-push.cjs`(알림 카드·푸시 도착 알림), `tests/verify-worker.mjs`(알림 서버 로직·서명), `tests/verify-installed-update.cjs`(옛 설치 앱 자동 업데이트). 실제 v3 서비스 워커 → v8 업데이트, 기존 데이터 보존, 14개 화면 360/390/430px 및 24px, 21개 캐시, 오프라인 메모/사진/캘린더 다운로드를 검증했습니다. 검증 원본과 결과는 로컬 `tests/`에 보관하며 공개 저장소에서는 제외합니다.
+- **매일 공부 알림(2026-12-09, SW v11):** 12/9~12/23 하루 7번(댈러스 현지 08·10·12·14·16·18·20시) 영어 한 마디(3번)·폰 사용법(2번)·미국 문화(2번)가 알림으로 옵니다(12/23은 08·10시 2번만). 알림을 누르면 앱의 ‘오늘 공부’ 화면(`#study`)이 열리고, 홈에는 지금 시간의 공부 카드와 ‘오늘 공부 모두 보기’ 버튼이 나옵니다. 영어 문장에는 🔊 듣기 버튼(폰 기본 음성)이 있습니다. 내용은 전부 `lessons.json` 한 파일에 있습니다(`tz`, `slots`, `days`: 날짜별 7칸, 칸 종류는 고정: 영어·폰·영어·문화·영어·폰·문화). 서버(`worker/`)는 5분마다 `lessons.json`을 읽어 방금 지난 칸(0~29분 전)이 있으면 내용 없는 푸시를 보내고(`lesson_last`로 같은 칸 중복 방지), 폰의 서비스 워커가 지금 칸 공부를 알림 글로 만듭니다(칸이 없거나 90분이 지났으면 기존처럼 최신 공지). **내용을 고치면** `lessons.json` 수정 → `sw.js`의 `VERSION`·`CACHE` 번호와 `update.html`의 `EXPECTED`·이동 주소를 같이 올려 푸시해야 폰에 반영됩니다(캐시 우선 파일이라서). 시험용 시각은 `window.__LESSON_NOW__`로 덮어씁니다(운영에서는 쓰지 않음). 팁·그림·개인 정보 없음. 폰 사용법은 갤럭시 기본 설정 기준이며 화면이 다르면 옆 사람에게 묻도록 안내가 들어 있습니다. 검증: `tests/verify-lessons.mjs`(내용 구조), `tests/verify-study.cjs`(화면), `tests/verify-push.cjs`(공부 푸시 분기), `tests/verify-worker.mjs`(서버 슬롯 규칙).
+- 개발 검증: `tests/verify-trip.cjs`, `tests/verify-itinerary-edit.cjs`(나의 일정 수정·저장·오프라인·되돌리기·기존 저장값 보존), `tests/verify-notices.cjs`(공지판·무작위 팁), `tests/verify-airport-meds.cjs`(공항 약 설명 화면), `tests/verify-push.cjs`(알림 카드·푸시 도착 알림), `tests/verify-worker.mjs`(알림 서버 로직·서명), `tests/verify-installed-update.cjs`(옛 설치 앱 자동 업데이트). 실제 v3 서비스 워커 → v8 업데이트, 기존 데이터 보존, 14개 화면 360/390/430px 및 24px, 22개 캐시, 오프라인 메모/사진/캘린더 다운로드를 검증했습니다. 검증 원본과 결과는 로컬 `tests/`에 보관하며 공개 저장소에서는 제외합니다.
 
 50~60대 스마트폰 사용자를 위한 한국어 출국 안내 페이지입니다. HTML5, CSS3, Vanilla JavaScript로 작성했으며 제품 실행에 서버·빌드·패키지 설치가 필요 없습니다.
 
@@ -77,6 +78,7 @@
 index.html                 화면 및 기본 안내
 manifest.json              홈 화면 추가 정보
 sw.js                      오프라인 캐시
+lessons.json               매일 공부 내용(7칸×15일, 서버·앱 공용)
 .nojekyll                  GitHub Pages 정적 제공
 README.md                  사용·배포 방법
 HANDOFF.md                 제작 및 검증 인계
